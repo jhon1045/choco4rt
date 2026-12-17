@@ -603,3 +603,14 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-modal-buy { gap: 10px; }
     .choco-modal-add { flex: 1 1 100%; white-space: nowrap; }
 }
+
+/* La cifra del selector de cantidad: Alata dibuja el 1 como una barra suelta, así que la cifra va en la tipografía de títulos. */
+.choco-qty > span {
+    min-width: 30px;
+    text-align: center;
+    font-family: var(--ds-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ds-ink);
+    font-variant-numeric: tabular-nums;
+}
