@@ -151,7 +151,7 @@ public class AdminController {
                 "ventas", ventas,
                 "ticketPromedio", ticket,
                 "porDespachar", porDespachar,
-                "productos", productos.count()
+                "productos", productos.findByActivoTrueOrderByCategoriaAscNombreAsc().size()
         );
     }
 
