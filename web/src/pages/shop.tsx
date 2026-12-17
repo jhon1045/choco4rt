@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
-import { CategoryStrip, HeroCarousel, TrustBar } from './hero';
+import { CategoryStrip, HeroBanner, TrustBar } from './hero';
 import cajaX10 from '../photos/caja-x10.jpg';
 import flor from '../photos/flor-combinada.jpg';
 import logo from '../photos/logo.jpg';
@@ -41,7 +41,7 @@ export function Home() {
     const featured = products.filter((product) => product.featured).slice(0, 10);
     const shown = featured.length ? featured : products.slice(0, 10);
     return <>
-        <HeroCarousel />
+        <HeroBanner />
 
         <TrustBar />
 

@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './store';
 import { MobileBottomNav, SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
+import { BoutiqueHome } from './pages/boutique';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
 import { AdminData } from './pages/admin';
 import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive, AdminProductsLive } from './pages/adminLive';
@@ -15,6 +16,7 @@ export function App() {
                 <main className="choco-main">
                     <Routes>
                         <Route path="/" element={<Home />} />
+                        <Route path="/boutique" element={<BoutiqueHome />} />
                         <Route path="/tienda" element={<Shop />} />
                         <Route path="/producto" element={<ProductPage />} />
                         <Route path="/carrito" element={<CartPage />} />
