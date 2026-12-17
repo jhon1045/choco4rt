@@ -96,6 +96,29 @@ public class AdminController {
         return productos.findAll();
     }
 
+    public record NuevoProductoRequest(@jakarta.validation.constraints.NotBlank String slug,
+                                       @jakarta.validation.constraints.NotBlank String nombre,
+                                       @jakarta.validation.constraints.NotBlank String categoria,
+                                       @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer precio,
+                                       @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer stock,
+                                       Boolean activo) {}
+
+    @PostMapping("/productos")
+    @Transactional
+    public Producto crearProducto(@Valid @RequestBody NuevoProductoRequest request) {
+        productos.findBySlug(request.slug()).ifPresent(existente -> {
+            throw new IllegalArgumentException("Ya existe un producto con ese slug");
+        });
+        return productos.save(Producto.builder()
+                .slug(request.slug())
+                .nombre(request.nombre())
+                .categoria(request.categoria())
+                .precio(request.precio())
+                .stock(request.stock())
+                .activo(request.activo() == null || request.activo())
+                .build());
+    }
+
     @PatchMapping("/productos/{slug}")
     @Transactional
     public Producto actualizarProducto(@PathVariable String slug, @Valid @RequestBody ProductoRequest request) {

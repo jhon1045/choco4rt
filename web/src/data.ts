@@ -5,8 +5,20 @@ import florCombinada from './photos/flor-combinada.jpg';
 import fresas from './photos/fresas.jpg';
 import bombon from './photos/bombon-arequipe.jpg';
 import cajaX10 from './photos/caja-x10.jpg';
+import vCajaX6 from './photos/v-caja-x6.jpg';
+import vCajaX20 from './photos/v-caja-x20.jpg';
+import vComboFlor from './photos/v-combo-flor.jpg';
+import vComboFresas from './photos/v-combo-fresas.jpg';
+import vDocena from './photos/v-docena.jpg';
+import vFresasX3 from './photos/v-fresas-x3.jpg';
+import vAmorAmistad from './photos/v-amor-amistad.jpg';
+import vCumpleanos from './photos/v-cumpleanos.jpg';
+import vAgradecimiento from './photos/v-agradecimiento.jpg';
+import vRosaX3 from './photos/v-rosa-x3.jpg';
+import vSurtida from './photos/v-surtida.jpg';
+import vBombonUnidad from './photos/v-bombon-unidad.jpg';
 
-export type Category = 'Corazones' | 'Cajas' | 'Flores' | 'Fresas' | 'Bombones';
+export type Category = 'Corazones' | 'Cajas' | 'Flores' | 'Fresas' | 'Bombones' | 'Combos';
 
 export type Product = {
     slug: string;
@@ -22,7 +34,7 @@ export type Product = {
     featured?: boolean;
 };
 
-export const categories: Category[] = ['Corazones', 'Cajas', 'Flores', 'Fresas', 'Bombones'];
+export const categories: Category[] = ['Corazones', 'Cajas', 'Flores', 'Fresas', 'Bombones', 'Combos'];
 
 export const seedProducts: Product[] = [
     {
@@ -113,7 +125,7 @@ export const seedProducts: Product[] = [
         name: 'Bombón de arequipe y almendra',
         category: 'Bombones',
         price: 4500,
-        photo: bombon,
+        photo: vBombonUnidad,
         description: 'Bombón de chocolate con leche relleno de arequipe y almendra tostada. Se vende por unidad o en bolsa de seis.',
         details: [
             { label: 'Contenido', value: '1 bombón de 20 g' },
@@ -139,7 +151,179 @@ export const seedProducts: Product[] = [
         active: true,
         featured: true,
     },
+    // Catálogo ampliado. Precios y textos son de ejemplo: se cambian cuando el negocio los defina.
+    // Las fotos son recortes de las 7 fotos del perfil de Instagram, no material de terceros.
+    {
+        slug: 'caja-corazones-x6',
+        name: 'Caja Corazones x6',
+        category: 'Cajas',
+        price: 32000,
+        photo: vCajaX6,
+        description: 'Seis corazones rellenos en caja pequeña, para un detalle sin gastar de más.',
+        details: [
+            { label: 'Contenido', value: '6 corazones rellenos' },
+            { label: 'Relleno', value: 'Ganache de chocolate' },
+            { label: 'Empaque', value: 'Caja rígida con lazo' },
+        ],
+        stock: 10,
+        active: true,
+    },
+    {
+        slug: 'caja-corazones-x20',
+        name: 'Caja Corazones x20',
+        category: 'Cajas',
+        price: 82000,
+        photo: vCajaX20,
+        description: 'Veinte corazones para compartir en la oficina, el colegio o una mesa de celebración.',
+        details: [
+            { label: 'Contenido', value: '20 corazones de 15 g' },
+            { label: 'Chocolate', value: 'Con leche, 38% cacao' },
+            { label: 'Empaque', value: 'Bandeja cubierta' },
+        ],
+        stock: 4,
+        active: true,
+        badge: 'Para regalar',
+    },
+    {
+        slug: 'combo-caja-y-flor',
+        name: 'Combo caja + flor',
+        category: 'Combos',
+        price: 62000,
+        photo: vComboFlor,
+        description: 'Una caja de corazones y una rosa de chocolate blanco, envueltas por separado y con tarjeta.',
+        details: [
+            { label: 'Incluye', value: 'Caja x10 + rosa blanca' },
+            { label: 'Tarjeta', value: 'Escrita a mano' },
+            { label: 'Entrega', value: 'Sabaneta y valle de Aburrá' },
+        ],
+        stock: 6,
+        active: true,
+        featured: true,
+    },
+    {
+        slug: 'combo-corazon-y-fresas',
+        name: 'Combo corazón + fresas',
+        category: 'Combos',
+        price: 58000,
+        photo: vComboFresas,
+        description: 'Corazones de chocolate con leche y fresas bañadas, el combo que más se pide para sorprender.',
+        details: [
+            { label: 'Incluye', value: 'Corazones x12 + fresas x6' },
+            { label: 'Fresas', value: 'Baño de chocolate oscuro' },
+            { label: 'Entrega', value: 'Pedido hoy, entrega mañana' },
+        ],
+        stock: 6,
+        active: true,
+    },
+    {
+        slug: 'bombones-surtidos-x12',
+        name: 'Bombones surtidos x12',
+        category: 'Bombones',
+        price: 42000,
+        photo: vDocena,
+        description: 'Doce bombones surtidos: arequipe, almendra y ganache, en caja lista para regalar.',
+        details: [
+            { label: 'Contenido', value: '12 bombones surtidos' },
+            { label: 'Rellenos', value: 'Arequipe, almendra, ganache' },
+            { label: 'Empaque', value: 'Caja rígida' },
+        ],
+        stock: 12,
+        active: true,
+    },
+    {
+        slug: 'fresas-con-chocolate-x3',
+        name: 'Fresas con chocolate x3',
+        category: 'Fresas',
+        price: 16000,
+        photo: vFresasX3,
+        description: 'Tres fresas bañadas en chocolate, para un detalle pequeño o para probar antes de la caja grande.',
+        details: [
+            { label: 'Contenido', value: '3 fresas bañadas' },
+            { label: 'Chocolate', value: 'Oscuro y blanco' },
+            { label: 'Empaque', value: 'Bolsa con lazo' },
+        ],
+        stock: 9,
+        active: true,
+    },
+    {
+        slug: 'caja-amor-y-amistad',
+        name: 'Caja Amor y Amistad',
+        category: 'Cajas',
+        price: 55000,
+        photo: vAmorAmistad,
+        description: 'Caja surtida con corazones de dos chocolates y tarjeta para el 14 de febrero o cualquier aniversario.',
+        details: [
+            { label: 'Contenido', value: '14 corazones surtidos' },
+            { label: 'Chocolate', value: 'Leche y blanco' },
+            { label: 'Tarjeta', value: 'Incluida' },
+        ],
+        stock: 8,
+        active: true,
+        badge: 'Para regalar',
+    },
+    {
+        slug: 'caja-cumpleanos',
+        name: 'Caja Cumpleaños',
+        category: 'Cajas',
+        price: 48000,
+        photo: vCumpleanos,
+        description: 'Caja con corazones y espacio para la vela, pensada para llegar con algo dulce a un cumpleaños.',
+        details: [
+            { label: 'Contenido', value: '12 corazones' },
+            { label: 'Extra', value: 'Vela y tarjeta' },
+            { label: 'Empaque', value: 'Caja rígida' },
+        ],
+        stock: 8,
+        active: true,
+    },
+    {
+        slug: 'caja-agradecimiento',
+        name: 'Caja Agradecimiento',
+        category: 'Cajas',
+        price: 38000,
+        photo: vAgradecimiento,
+        description: 'Para dar las gracias a un cliente, a una profe o a alguien que te ayudó: caja pequeña con tarjeta.',
+        details: [
+            { label: 'Contenido', value: '8 corazones rellenos' },
+            { label: 'Tarjeta', value: 'Escrita a mano' },
+            { label: 'Empaque', value: 'Caja rígida con lazo' },
+        ],
+        stock: 8,
+        active: true,
+    },
+    {
+        slug: 'rosas-blancas-x3',
+        name: 'Rosas blancas x3',
+        category: 'Flores',
+        price: 48000,
+        photo: vRosaX3,
+        description: 'Tres rosas de chocolate blanco envueltas una por una, el detalle que no se marchita.',
+        details: [
+            { label: 'Contenido', value: '3 rosas de chocolate blanco' },
+            { label: 'Chocolate', value: 'Blanco, 30% cacao' },
+            { label: 'Empaque', value: 'Bolsa individual con lazo' },
+        ],
+        stock: 6,
+        active: true,
+        badge: 'Nuevo',
+    },
+    {
+        slug: 'caja-surtida-x16',
+        name: 'Caja surtida x16',
+        category: 'Cajas',
+        price: 68000,
+        photo: vSurtida,
+        description: 'Dieciséis chocolates surtidos entre corazones de leche y de blanco, en caja de regalo.',
+        details: [
+            { label: 'Contenido', value: '16 chocolates surtidos' },
+            { label: 'Chocolate', value: 'Leche y blanco' },
+            { label: 'Empaque', value: 'Caja rígida' },
+        ],
+        stock: 5,
+        active: true,
+    },
 ];
+
 
 export type PaymentMethod = 'Tarjeta' | 'Nequi' | 'Contraentrega';
 export type OrderStatus = 'Pendiente' | 'Pagado' | 'Alistando' | 'Enviado' | 'Entregado' | 'Cancelado';
