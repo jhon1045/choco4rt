@@ -4,6 +4,8 @@ import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
 import { DealsStrip, HeroBanner, TrustBar } from './hero';
+import fotoCajaCorazones from '../photos/caja-corazones.jpg';
+import fotoRosaBlanca from '../photos/rosa-blanca.jpg';
 
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
 
@@ -81,11 +83,18 @@ export function Home() {
             <div className="choco-pink-copy">
                 <p className="choco-eyebrow">Cajas personalizadas en 24 horas</p>
                 <h2 className="choco-h2">Arma una caja con tu mensaje y color de lazo</h2>
-                <p className="choco-pink-text">10 o 20 chocolates, lazo a elección y tarjeta escrita a mano.</p>
-                <a className="choco-btn is-primary choco-pink-btn" href={WHATSAPP} target="_blank" rel="noreferrer">
-                    <span className="material-symbols-outlined" aria-hidden="true">chat</span>
-                    Pedir mi caja por WhatsApp
-                </a>
+                <p className="choco-pink-text">Escoge entre 10 o 20 chocolates artesanales, elige el color del lazo y dinos qué escribir a mano en la tarjeta. Ideal para cumpleaños, amor y amistad o fechas de empresa.</p>
+                <div className="choco-pink-actions">
+                    <a className="choco-btn is-primary choco-pink-btn" href={WHATSAPP} target="_blank" rel="noreferrer">
+                        <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+                        Pedir mi caja por WhatsApp
+                    </a>
+                    <span className="choco-pink-phone">313 764 6630</span>
+                </div>
+            </div>
+            <div className="choco-pink-cards">
+                <img src={fotoCajaCorazones} alt="Caja Corazones x10 personalizada" loading="lazy" decoding="async" />
+                <img src={fotoRosaBlanca} alt="Rosa de chocolate blanco para regalo" loading="lazy" decoding="async" />
             </div>
         </section>
 
