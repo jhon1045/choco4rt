@@ -14,7 +14,7 @@ import {
 } from './data';
 import { api } from './config';
 
-export type CartLine = { slug: string; qty: number };
+export type CartLine = { slug: string; qty: number; selected: boolean };
 
 export type PlaceOrderInput = {
     name: string;
@@ -35,7 +35,12 @@ type StoreValue = {
     customers: Customer[];
     payments: Payment[];
     cart: CartLine[];
+    selectedLines: CartLine[];
     cartCount: number;
+    selectedUnits: number;
+    allSelected: boolean;
+    setLineSelected: (slug: string, on: boolean) => void;
+    setAllSelected: (on: boolean) => void;
     cartSubtotal: number;
     city: string;
     setCity: (city: string) => void;
@@ -79,7 +84,11 @@ const leerCarrito = (): CartLine[] => {
         return filas
             .filter((fila) => fila && typeof fila.slug === 'string' && seedProducts.some((producto) => producto.slug === fila.slug))
             .filter((fila) => (vistos.has(fila.slug) ? false : vistos.add(fila.slug)))
-            .map((fila) => ({ slug: fila.slug, qty: Math.min(99, Math.max(1, Math.floor(Number(fila.qty) || 1))) }));
+            .map((fila) => ({
+                slug: fila.slug,
+                qty: Math.min(99, Math.max(1, Math.floor(Number(fila.qty) || 1))),
+                selected: fila.selected !== false,
+            }));
     } catch {
         return [];
     }
@@ -153,10 +162,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const addToCart = (slug: string, qty = 1) => {
         setCart((current) => {
             const found = current.find((line) => line.slug === slug);
-            if (found) return current.map((line) => (line.slug === slug ? { ...line, qty: line.qty + qty } : line));
-            return [...current, { slug, qty }];
+            if (found) return current.map((line) => (line.slug === slug ? { ...line, qty: line.qty + qty, selected: true } : line));
+            return [...current, { slug, qty, selected: true }];
         });
     };
+
+    /* Cada producto se puede marcar o desmarcar: solo lo marcado entra al pedido. */
+    const setLineSelected = (slug: string, on: boolean) =>
+        setCart((current) => current.map((line) => (line.slug === slug ? { ...line, selected: on } : line)));
+    const setAllSelected = (on: boolean) => setCart((current) => current.map((line) => ({ ...line, selected: on })));
 
     const setQty = (slug: string, qty: number) => {
         setCart((current) =>
@@ -167,18 +181,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const removeFromCart = (slug: string) => setCart((current) => current.filter((line) => line.slug !== slug));
     const clearCart = () => setCart([]);
 
+    const selectedLines = cart.filter((line) => line.selected);
     const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
-    const cartSubtotal = cart.reduce((sum, line) => {
+    const selectedUnits = selectedLines.reduce((sum, line) => sum + line.qty, 0);
+    const allSelected = cart.length > 0 && selectedLines.length === cart.length;
+    const cartSubtotal = selectedLines.reduce((sum, line) => {
         const product = products.find((row) => row.slug === line.slug);
         return sum + (product ? product.price * line.qty : 0);
     }, 0);
-    const shipping = cart.length ? shippingFor(city, cartSubtotal) : 0;
+    const shipping = selectedLines.length ? shippingFor(city, cartSubtotal) : 0;
 
     const placeOrder = (input: PlaceOrderInput) => {
         const number = 1001 + orders.length;
         const id = `CH-${number}`;
         const invoiceNumber = `FE-${String(41 + orders.length).padStart(4, '0')}`;
-        const items = cart.map((line) => {
+        const items = selectedLines.map((line) => {
             const product = products.find((row) => row.slug === line.slug)!;
             return { slug: line.slug, name: product.name, qty: line.qty, price: product.price };
         });
@@ -236,7 +253,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             }),
         );
         setLastOrderId(id);
-        setCart([]);
+        /* Lo que quedó sin marcar sigue en el carrito. */
+        setCart((current) => current.filter((line) => !line.selected));
         return id;
     };
 
@@ -257,7 +275,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             customers,
             payments,
             cart,
+            selectedLines,
             cartCount,
+            selectedUnits,
+            allSelected,
+            setLineSelected,
+            setAllSelected,
             cartSubtotal,
             city,
             setCity,
@@ -277,7 +300,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             updateOrderStatus,
             updateProduct,
         }),
-        [products, orders, customers, payments, cart, cartCount, cartSubtotal, city, shipping, selectedSlug, quickView, lastOrderId],
+        [products, orders, customers, payments, cart, selectedLines, cartCount, selectedUnits, allSelected, cartSubtotal, city, shipping, selectedSlug, quickView, lastOrderId],
     );
 
     return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

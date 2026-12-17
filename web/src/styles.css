@@ -1140,3 +1140,51 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-method-title { font-size: 13px; }
     .choco-method-note { display: none; }
 }
+
+/* ---------- Carrito de escritorio: lista a la izquierda y resumen a la derecha ---------- */
+/* Las casillas solo existen en la versión de escritorio; en el celular el carrito queda igual. */
+.choco-cart-selall { display: none; align-items: center; gap: 8px; cursor: pointer; font-family: var(--ds-font-display); font-size: 13px; font-weight: 600; color: var(--ds-ink); }
+.choco-cart-line-check { display: none; align-items: flex-start; padding-top: 2px; cursor: pointer; }
+.choco-cart-selall input,
+.choco-cart-line-check input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--ds-accent); cursor: pointer; }
+.choco-cart-line.is-unsel { background: #FBFBFA; }
+.choco-cart-line.is-unsel .choco-cart-line-img,
+.choco-cart-line.is-unsel .choco-cart-line-body { opacity: 0.55; }
+.choco-cart-pay.is-off,
+.choco-cart-bar-pay.is-off { background: #E3E2E2; color: #8A8686; cursor: not-allowed; }
+
+@media (min-width: 900px) {
+    .choco-cart-page { grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; align-items: start; }
+    .choco-cart-selall { display: inline-flex; }
+    .choco-cart-listhead-count { display: none; }
+    .choco-cart-line-check { display: inline-flex; }
+    .choco-cart-line { gap: 14px; }
+    .choco-cart-upsell-item { padding: 10px; }
+    .choco-cart-summary { top: 20px; }
+}
+@media (min-width: 1500px) {
+    .choco-cart-page { grid-template-columns: minmax(0, 1fr) 420px; }
+}
+
+/* El bloque de "completa tu regalo" ya existía en el celular solo mientras falta para el envío gratis. */
+@media (max-width: 699px) {
+    .choco-cart-upsell.is-free { display: none; }
+}
+.choco-cart-upsell-goal { display: none; font-family: var(--ds-font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.25px; color: var(--ds-orange); white-space: nowrap; }
+@media (min-width: 900px) {
+    .choco-cart-upsell-goal { display: inline; }
+    .choco-cart-listhead { background: #fff; }
+    .choco-cart-line-img { width: 84px; height: 84px; }
+    .choco-cart-line { padding: 14px 16px; }
+}
+
+/* En pantallas medianas el encabezado del carrito se parte en dos líneas en vez de cortar la etiqueta verde. */
+@media (min-width: 900px) {
+    .choco-cart-head { flex-wrap: wrap; row-gap: 6px; }
+    .choco-cart-title { white-space: normal; }
+}
+
+/* Con el resumen al lado, la lista queda más angosta: las dos tarjetas de regalo se apilan hasta 1100. */
+@media (min-width: 900px) and (max-width: 1099px) {
+    .choco-cart-upsell-grid { grid-template-columns: minmax(0, 1fr); }
+}

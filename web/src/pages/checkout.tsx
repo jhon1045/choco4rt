@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FREE_SHIPPING_FROM, cityRates, longDate, money, shippingFor, type Product } from '../data';
-import { useStore } from '../store';
+import { useStore, type CartLine } from '../store';
 import { cardError, detectBrand, formatCard, formatExpiry, processPayment, onlyDigits, type GatewayStatus } from '../payments';
 import { Field, Qty, Select, StatusPill } from '../ui';
 import { saveOrder, type SavedOrder } from '../api';
@@ -9,7 +9,7 @@ import { saveOrder, type SavedOrder } from '../api';
 const WHATSAPP = 'https://wa.me/573137646630';
 
 export function CartPage() {
-    const { cart, products, setQty, removeFromCart, addToCart, cartSubtotal, shipping, cartTotal, city, setCity, cartCount } = useStore();
+    const { cart, products, setQty, removeFromCart, addToCart, cartSubtotal, shipping, cartTotal, city, setCity, cartCount, selectedUnits, allSelected, setLineSelected, setAllSelected } = useStore();
     if (!cart.length) {
         return <section className="choco-empty">
             <h1 className="choco-display is-page">Tu carrito está vacío</h1>
@@ -24,10 +24,12 @@ export function CartPage() {
 
     const lineas = cart
         .map((line) => ({ line, product: products.find((row) => row.slug === line.slug) }))
-        .filter((row): row is { line: { slug: string; qty: number }; product: Product } => Boolean(row.product));
+        .filter((row): row is { line: CartLine; product: Product } => Boolean(row.product));
 
     const unidades = cartCount;
+    /* El resumen cuenta solo lo marcado, igual que el total. */
     const originalTotal = lineas.reduce((sum, row) => {
+        if (!row.line.selected) return sum;
         const base = ofertaVigente(row.product) ? (row.product.previousPrice as number) : row.product.price;
         return sum + base * row.line.qty;
     }, 0);
@@ -79,13 +81,25 @@ export function CartPage() {
 
                 <section className="choco-cart-list">
                     <div className="choco-cart-listhead">
+                        <label className="choco-cart-selall">
+                            <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.target.checked)} />
+                            <span>Seleccionar todo ({cartCount} {cartCount === 1 ? 'producto' : 'productos'})</span>
+                        </label>
                         <span className="choco-cart-listhead-count">{unidades} {unidades === 1 ? 'producto' : 'productos'}</span>
                         <span className="choco-cart-listhead-desk">Despacho desde Taller Sabaneta</span>
                     </div>
                     {lineas.map(({ line, product }) => {
                         const total = product.price * line.qty;
                         const anterior = ofertaVigente(product) ? (product.previousPrice as number) * line.qty : 0;
-                        return <article className="choco-cart-line" key={line.slug}>
+                        return <article className={'choco-cart-line' + (line.selected ? '' : ' is-unsel')} key={line.slug}>
+                            <label className="choco-cart-line-check">
+                                <input
+                                    type="checkbox"
+                                    checked={line.selected}
+                                    onChange={(event) => setLineSelected(line.slug, event.target.checked)}
+                                    aria-label={'Incluir ' + product.name + ' en el pedido'}
+                                />
+                            </label>
                             <img className="choco-cart-line-img" src={product.photo} alt={product.name} />
                             <div className="choco-cart-line-body">
                                 <div className="choco-cart-line-top">
@@ -110,13 +124,14 @@ export function CartPage() {
                     })}
                 </section>
 
-                {sugeridos.length && falta > 0 ? <section className="choco-cart-upsell">
+                {sugeridos.length ? <section className={'choco-cart-upsell' + (falta > 0 ? '' : ' is-free')}>
                     <span className="choco-cart-upsell-eyebrow">Completa y gana envío gratis</span>
                     <div className="choco-cart-upsell-head">
                         <span className="choco-cart-upsell-title">
                             <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
-                            <h2>Completa tu regalo y desbloquea envío gratis</h2>
+                            <h2>{falta > 0 ? 'Completa tu regalo y desbloquea envío gratis' : 'Completa tu regalo'}</h2>
                         </span>
+                        <span className="choco-cart-upsell-goal">{falta > 0 ? 'Faltan ' + money(falta) : 'Envío gratis desbloqueado'}</span>
                     </div>
                     <div className="choco-cart-upsell-grid">
                         {sugeridos.map((product) => <div className="choco-cart-upsell-item" key={product.slug}>
@@ -143,9 +158,9 @@ export function CartPage() {
                 </label>
                 <div className="choco-cart-rows">
                     {descuento > 0 ? <>
-                        <div className="choco-cart-row"><span>Precio original ({unidades})</span><span className="is-was">{money(originalTotal)}</span></div>
+                        <div className="choco-cart-row"><span>Precio original ({selectedUnits})</span><span className="is-was">{money(originalTotal)}</span></div>
                         <div className="choco-cart-row"><span>Descuento ofertas</span><span className="is-off">-{money(descuento)}</span></div>
-                    </> : <div className="choco-cart-row"><span>Subtotal ({unidades} {unidades === 1 ? 'producto' : 'productos'})</span><span>{money(cartSubtotal)}</span></div>}
+                    </> : <div className="choco-cart-row"><span>Subtotal ({selectedUnits} {selectedUnits === 1 ? 'producto' : 'productos'})</span><span>{money(cartSubtotal)}</span></div>}
                     <div className="choco-cart-row"><span>Envío {city}</span><span>{shipping === 0 ? 'Gratis' : money(shipping)}</span></div>
                 </div>
                 <div className="choco-cart-grand">
@@ -157,10 +172,15 @@ export function CartPage() {
                     <span>Estás ahorrando {money(descuento)} en este pedido</span>
                 </div> : null}
                 <div className="choco-cart-actions">
-                    <Link to="/checkout" className="choco-cart-pay">
-                        <span className="material-symbols-outlined" aria-hidden="true">lock</span>
-                        <span className="choco-cart-pay-label">Finalizar pedido · {money(cartTotal)}</span>
-                    </Link>
+                    {selectedUnits > 0
+                        ? <Link to="/checkout" className="choco-cart-pay">
+                            <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                            <span className="choco-cart-pay-label">Finalizar pedido · {money(cartTotal)}</span>
+                        </Link>
+                        : <span className="choco-cart-pay is-off" aria-disabled="true">
+                            <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                            <span className="choco-cart-pay-label">Marca un producto para pagar</span>
+                        </span>}
                     <a className="choco-cart-wa" href={WHATSAPP} target="_blank" rel="noreferrer">
                         <span className="material-symbols-outlined" aria-hidden="true">chat</span>
                         <span>Enviar pedido por WhatsApp</span>
@@ -185,10 +205,15 @@ export function CartPage() {
             <a className="choco-cart-bar-wa" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="Enviar pedido por WhatsApp">
                 <span className="material-symbols-outlined" aria-hidden="true">chat</span>
             </a>
-            <Link to="/checkout" className="choco-cart-bar-pay">
-                <span className="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span className="choco-cart-pay-label">Finalizar pedido</span>
-            </Link>
+            {selectedUnits > 0
+                ? <Link to="/checkout" className="choco-cart-bar-pay">
+                    <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                    <span className="choco-cart-pay-label">Finalizar pedido</span>
+                </Link>
+                : <span className="choco-cart-bar-pay is-off" aria-disabled="true">
+                    <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                    <span className="choco-cart-pay-label">Finalizar pedido</span>
+                </span>}
         </div>
     </>;
 }
@@ -196,8 +221,8 @@ export function CartPage() {
 type Errors = Record<string, string | null>;
 
 export function CheckoutPage() {
-    const { cart, products, cartSubtotal, shipping, cartTotal, city, setCity, placeOrder, lastOrderId } = useStore();
-    const unidades = cart.reduce((sum, line) => sum + line.qty, 0);
+    const { cart, selectedLines, products, cartSubtotal, shipping, cartTotal, city, setCity, placeOrder, lastOrderId } = useStore();
+    const unidades = selectedLines.reduce((sum, line) => sum + line.qty, 0);
     const [form, setForm] = React.useState({ name: '', phone: '', email: '', address: '', notes: '' });
     /* Domicilio o recogida en el taller: la recogida no cobra envío. */
     const [entrega, setEntrega] = React.useState<'domicilio' | 'taller'>('domicilio');
@@ -213,7 +238,7 @@ export function CheckoutPage() {
 
     if (placedId) return <OrderView id={placedId} saved={saved} savedError={savedError} />;
 
-    if (!cart.length) {
+    if (!selectedLines.length) {
         return <section className="choco-empty">
             <h1 className="choco-display is-page">No hay nada para pagar</h1>
             <p className="choco-body">Agrega un producto y vuelve al pago.</p>
@@ -267,7 +292,7 @@ export function CheckoutPage() {
                 ciudad: city,
                 notas: form.notes,
                 metodoPago: method === 'Tarjeta' ? 'tarjeta' : method === 'Nequi' ? 'nequi' : 'contraentrega',
-                items: cart.map((line) => ({ slug: line.slug, cantidad: line.qty })),
+                items: selectedLines.map((line) => ({ slug: line.slug, cantidad: line.qty })),
                 referenciaPago: payment.ref,
                 pagoEstado: payment.status === 'Aprobado' ? 'aprobado' : payment.status === 'Rechazado' ? 'rechazado' : 'pendiente',
                 ultimos4: payment.last4,
@@ -392,7 +417,7 @@ export function CheckoutPage() {
             <aside className="choco-summary is-sticky">
                 <p className="choco-summary-title">Tu pedido ({unidades})</p>
                 <ul className="choco-summary-lines is-thumbs">
-                    {cart.map((line) => {
+                    {selectedLines.map((line) => {
                         const product = products.find((row) => row.slug === line.slug);
                         if (!product) return null;
                         return <li key={line.slug}>
