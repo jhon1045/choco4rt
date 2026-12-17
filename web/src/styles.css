@@ -945,3 +945,9 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 @media (max-width: 767px) {
     .choco-trust-item.is-solo-escritorio { display: none; }
 }
+
+/* El bloque de favoritos arranca más arriba: se le quita aire solo a esa sección, sin tocar el resto. */
+#catalogo { margin-top: -12px; }
+@media (min-width: 700px) {
+    #catalogo { margin-top: -24px; }
+}
