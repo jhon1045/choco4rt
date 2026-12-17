@@ -66,35 +66,34 @@ export function SiteHeader() {
     </header>;
 }
 
-/* El pie queda detrás de esta bandera: ponla en true para volver a mostrarlo. */
-export const MOSTRAR_PIE = false;
+/* El pie se muestra solo en la versión web (desde 900px). La bandera lo enciende y el CSS lo apaga en tablet y celular. */
+export const MOSTRAR_PIE = true;
 
 export function SiteFooter() {
     return <footer className="choco-foot" id="contacto">
         <div className="choco-foot-grid">
             <div>
                 <p className="choco-foot-title">choco4RT</p>
-                <p className="choco-foot-line">Transformamos tus sentimientos en chocolate.</p>
-                <p className="choco-foot-line">Sabaneta, Antioquia</p>
+                <p className="choco-foot-line">Transformamos tus sentimientos en chocolate. Taller artesanal en Sabaneta, Antioquia.</p>
             </div>
             <div>
-                <p className="choco-foot-label">Pedidos</p>
-                <p className="choco-foot-line">WhatsApp 313 764 6630</p>
-                <p className="choco-foot-line">Nequi 304 427 6939</p>
+                <p className="choco-foot-label">Pedidos y pagos</p>
+                <p className="choco-foot-line">WhatsApp: 313 764 6630</p>
+                <p className="choco-foot-line">Nequi: 304 427 6939</p>
                 <p className="choco-foot-line">Lunes a sábado, 9 am a 7 pm</p>
             </div>
             <div>
-                <p className="choco-foot-label">Envíos</p>
+                <p className="choco-foot-label">Cobertura de envíos</p>
                 <p className="choco-foot-line">Sabaneta, Envigado, Itagüí, La Estrella y Medellín</p>
-                <p className="choco-foot-line">Gratis desde $120.000</p>
+                <p className="choco-foot-line is-ok">Gratis desde $ 120.000</p>
             </div>
             <div>
                 <p className="choco-foot-label">Síguenos</p>
                 <p className="choco-foot-line"><a href="https://www.instagram.com/choco4rt" target="_blank" rel="noreferrer">Instagram @choco4rt</a></p>
-                <p className="choco-foot-line"><Link to="/admin">Panel de administración</Link></p>
+                <p className="choco-foot-line">Recogida sin costo en Sabaneta</p>
             </div>
         </div>
-        <p className="choco-foot-legal">Sitio de demostración. Los pagos están en modo de prueba: no se cobra dinero real. Precios de ejemplo sujetos a confirmación por WhatsApp.</p>
+        <p className="choco-foot-legal">Pagos en modo de prueba: no se cobra dinero real. Precios de ejemplo, se confirman por WhatsApp.</p>
     </footer>;
 }
 

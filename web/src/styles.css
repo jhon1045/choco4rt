@@ -964,3 +964,19 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-pink-cards { display: grid; }
     .choco-pink-cards img { height: 176px; }
 }
+
+/* Pie de página: solo en la versión web, desde 900px. En tablet y celular no se muestra. */
+.choco-foot { display: none; }
+.choco-foot-line.is-ok { color: var(--ds-teal); }
+.choco-foot-line a { text-decoration: none; }
+.choco-foot-line a:hover { text-decoration: underline; }
+@media (min-width: 900px) {
+    .choco-foot { display: flex; }
+}
+
+/* El pie va a todo el ancho, con su línea divisoria arriba y el contenido centrado como el resto. */
+.choco-foot { border: 0; border-top: 1px solid var(--ds-hairline); border-radius: 0; padding: 26px 20px 30px; }
+.choco-foot-grid, .choco-foot-legal { width: 100%; max-width: 1280px; margin-left: auto; margin-right: auto; }
+@media (min-width: 900px) {
+    .choco-foot { padding: 28px 24px 32px; }
+}

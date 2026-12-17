@@ -38,8 +38,9 @@ export function App() {
                         <Route path="*" element={<Home />} />
                     </Routes>
                 </main>
-                {MOSTRAR_PIE ? <SiteFooter /> : null}
             </div>
+            {/* El pie va fuera de la columna para que su línea divisoria llegue de borde a borde. */}
+            {MOSTRAR_PIE ? <SiteFooter /> : null}
             {/* En el carrito manda su propia barra de total y pago. */}
             {pathname === '/carrito' ? null : <MobileBottomNav />}
             <ProductModal />
