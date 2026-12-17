@@ -677,7 +677,25 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-shell { padding-bottom: 72px; }
     .choco-main { gap: 36px; }
     .choco-grid { gap: 14px; }
-    .choco-trust { padding: 18px 16px; }
+    /* Franja de beneficios en móvil: los dos ítems en una sola fila, cada uno en una línea. */
+    .choco-trust { padding: 14px 12px; gap: 0 10px; grid-template-columns: 1fr 1fr; align-items: center; }
+    .choco-trust-item { align-items: center; gap: 7px; min-width: 0; }
+    .choco-trust-item + .choco-trust-item { border-top: 0; padding-top: 0; margin-top: 0; }
+    .choco-trust-text { display: none; }
+    .choco-trust-title { font-size: 12px; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+    .choco-trust-icon { font-size: 20px; }
+}
+/* Pantallas angostas: la misma fila, un punto menos en la franja (no en el resto de la página). */
+@media (max-width: 379px) {
+    .choco-trust { padding: 12px 10px; gap: 0 6px; }
+    .choco-trust-item { gap: 6px; }
+    .choco-trust-title { font-size: 11px; }
+    .choco-trust-icon { font-size: 18px; }
+}
+/* Último recurso por debajo de 340px: se apilan para no cortar el texto. */
+@media (max-width: 339px) {
+    .choco-trust { grid-template-columns: 1fr; gap: 10px 0; }
+    .choco-trust-item + .choco-trust-item { border-top: 1px solid var(--ds-hairline); padding-top: 10px; }
 }
 @media (min-width: 700px) {
     .choco-shell { padding-top: 40px; }
