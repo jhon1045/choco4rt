@@ -1101,3 +1101,42 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 @media (max-width: 359px) {
     .choco-announce { font-size: 11px; gap: 8px; padding: 10px 12px; }
 }
+
+/* ---------- Checkout como el mockup: entrega, pago y resumen con fotos ---------- */
+.choco-co-head { margin-bottom: 4px; }
+.choco-deliv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.choco-deliv-opt {
+    text-align: left; font: inherit; cursor: pointer; min-height: 44px;
+    display: flex; flex-direction: column; gap: 3px;
+    border: 1px solid var(--ds-hairline); border-radius: 10px; background: #fff; padding: 10px 12px;
+    transition: border-color 120ms ease-out;
+}
+.choco-deliv-opt.is-on { border-color: var(--ds-accent); background: var(--ds-accent-soft); box-shadow: inset 0 0 0 1px var(--ds-accent); }
+.choco-deliv-name { display: inline-flex; align-items: center; gap: 6px; font-family: var(--ds-font-display); font-size: 13px; font-weight: 700; color: var(--ds-ink); }
+.choco-deliv-name .material-symbols-outlined { font-size: 18px; color: var(--ds-ink-2); }
+.choco-deliv-opt.is-on .choco-deliv-name .material-symbols-outlined { color: var(--ds-accent); }
+.choco-deliv-price { font-family: var(--ds-font-display); font-size: 13px; font-weight: 700; color: var(--ds-accent); font-variant-numeric: tabular-nums; }
+.choco-deliv-price.is-ok { color: var(--ds-teal); }
+@media (max-width: 379px) {
+    .choco-deliv { grid-template-columns: 1fr; }
+}
+
+.choco-nequi {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--ds-raised);
+    padding: 10px 12px; margin-top: 10px; font-size: 13px; color: var(--ds-ink-2);
+}
+.choco-nequi strong { font-family: var(--ds-font-display); font-size: 14px; font-weight: 700; color: var(--ds-accent); font-variant-numeric: tabular-nums; }
+
+.choco-summary-lines.is-thumbs li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.choco-summary-lines.is-thumbs img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; display: block; }
+.choco-sum-line-copy { min-width: 0; }
+.choco-sum-line-price { font-family: var(--ds-font-display); font-weight: 700; color: var(--ds-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* En celular los tres métodos de pago van en una fila, como el mockup, sin la nota debajo. */
+@media (max-width: 559px) {
+    .choco-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .choco-method { padding: 12px 8px; align-items: center; text-align: center; justify-content: center; }
+    .choco-method-title { font-size: 13px; }
+    .choco-method-note { display: none; }
+}

@@ -42,7 +42,7 @@ export function App() {
             {/* El pie va fuera de la columna para que su línea divisoria llegue de borde a borde. */}
             {MOSTRAR_PIE ? <SiteFooter /> : null}
             {/* En el carrito manda su propia barra de total y pago. */}
-            {pathname === '/carrito' ? null : <MobileBottomNav />}
+            {['/carrito', '/checkout'].includes(pathname) ? null : <MobileBottomNav />}
             <ProductModal />
         </StoreProvider>
     );

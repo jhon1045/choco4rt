@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FREE_SHIPPING_FROM, cityRates, longDate, money, type Product } from '../data';
+import { FREE_SHIPPING_FROM, cityRates, longDate, money, shippingFor, type Product } from '../data';
 import { useStore } from '../store';
 import { cardError, detectBrand, formatCard, formatExpiry, processPayment, onlyDigits, type GatewayStatus } from '../payments';
 import { Field, Qty, Select, StatusPill } from '../ui';
@@ -197,7 +197,11 @@ type Errors = Record<string, string | null>;
 
 export function CheckoutPage() {
     const { cart, products, cartSubtotal, shipping, cartTotal, city, setCity, placeOrder, lastOrderId } = useStore();
+    const unidades = cart.reduce((sum, line) => sum + line.qty, 0);
     const [form, setForm] = React.useState({ name: '', phone: '', email: '', address: '', notes: '' });
+    /* Domicilio o recogida en el taller: la recogida no cobra envío. */
+    const [entrega, setEntrega] = React.useState<'domicilio' | 'taller'>('domicilio');
+    const [ciudadDom, setCiudadDom] = React.useState(city);
     const [method, setMethod] = React.useState<'Tarjeta' | 'Nequi' | 'Contraentrega'>('Tarjeta');
     const [card, setCard] = React.useState({ number: '', expiry: '', cvv: '', holder: '' });
     const [errors, setErrors] = React.useState<Errors>({});
@@ -224,7 +228,7 @@ export function CheckoutPage() {
         if (form.name.trim().length < 3) next.name = 'Escribe tu nombre completo.';
         if (onlyDigits(form.phone).length < 10) next.phone = 'Escribe un celular de 10 dígitos.';
         if (form.email && !form.email.includes('@')) next.email = 'Revisa el correo.';
-        if (form.address.trim().length < 6) next.address = 'Escribe la dirección con número y referencia.';
+        if (entrega === 'domicilio' && form.address.trim().length < 6) next.address = 'Escribe la dirección con número y referencia.';
         if (method === 'Tarjeta') {
             const problem = cardError(card.number, card.expiry, card.cvv, card.holder);
             if (problem) next.card = problem;
@@ -245,7 +249,7 @@ export function CheckoutPage() {
             name: form.name,
             phone: form.phone,
             email: form.email || 'sin correo',
-            address: form.address,
+            address: entrega === 'taller' ? 'Recoge en el taller de Sabaneta' : form.address,
             city,
             notes: form.notes,
             method,
@@ -259,7 +263,7 @@ export function CheckoutPage() {
                 nombre: form.name,
                 telefono: form.phone,
                 email: form.email,
-                direccion: form.address,
+                direccion: entrega === 'taller' ? 'Recoge en el taller de Sabaneta' : form.address,
                 ciudad: city,
                 notas: form.notes,
                 metodoPago: method === 'Tarjeta' ? 'tarjeta' : method === 'Nequi' ? 'nequi' : 'contraentrega',
@@ -275,35 +279,70 @@ export function CheckoutPage() {
     };
 
     return <>
-        <header className="choco-page-head">
-            <p className="choco-eyebrow">Pago</p>
-            <h1 className="choco-display is-page">Datos de entrega y pago</h1>
-        </header>
+        <div className="choco-cart-head choco-co-head">
+            <Link to="/carrito" className="choco-cart-back">
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span className="choco-cart-back-text">Volver al carrito</span>
+            </Link>
+            <span className="choco-cart-slash" aria-hidden="true">/</span>
+            <h1 className="choco-cart-title">Finalizar pedido</h1>
+            <span className="choco-cart-secure">
+                <span className="is-desk">Pago seguro con Nequi, Tarjeta o Contraentrega</span>
+                <span className="is-mob">Pago seguro</span>
+            </span>
+        </div>
         <div className="choco-checkout">
             <div className="choco-checkout-form">
                 <section className="choco-card">
-                    <p className="choco-card-title">1. ¿Para quién es?</p>
+                    <p className="choco-card-title">1. Método de entrega</p>
+                    <div className="choco-deliv">
+                        <button
+                            type="button"
+                            className={`choco-deliv-opt${entrega === 'domicilio' ? ' is-on' : ''}`}
+                            onClick={() => { setEntrega('domicilio'); setCity(ciudadDom || 'Sabaneta'); }}
+                            aria-pressed={entrega === 'domicilio'}
+                        >
+                            <span className="choco-deliv-name">
+                                <span className="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                                Domicilio 24 horas
+                            </span>
+                            <span className="choco-deliv-price">{shippingFor(ciudadDom, cartSubtotal) === 0 ? 'Gratis' : money(shippingFor(ciudadDom, cartSubtotal))}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`choco-deliv-opt${entrega === 'taller' ? ' is-on' : ''}`}
+                            onClick={() => { setCiudadDom(city === 'Recoger en Sabaneta' ? ciudadDom : city); setEntrega('taller'); setCity('Recoger en Sabaneta'); }}
+                            aria-pressed={entrega === 'taller'}
+                        >
+                            <span className="choco-deliv-name">
+                                <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
+                                Recoger en taller
+                            </span>
+                            <span className="choco-deliv-price is-ok">Gratis · $ 0</span>
+                        </button>
+                    </div>
+
                     <div className="choco-form-grid">
-                        <Field label="Nombre y apellido" value={form.name} onChange={set('name')} placeholder="Camila Restrepo" error={errors.name} autoComplete="name" />
-                        <Field label="Celular" value={form.phone} onChange={set('phone')} placeholder="300 123 4567" inputMode="tel" error={errors.phone} autoComplete="tel" />
+                        <Field label="Nombre completo" value={form.name} onChange={set('name')} placeholder="Camila Restrepo" error={errors.name} autoComplete="name" />
+                        <Field label="WhatsApp de contacto" value={form.phone} onChange={set('phone')} placeholder="300 123 4567" inputMode="tel" error={errors.phone} autoComplete="tel" />
                         <Field label="Correo (opcional)" value={form.email} onChange={set('email')} placeholder="tucorreo@gmail.com" inputMode="email" error={errors.email} autoComplete="email" />
-                        <Select label="Ciudad de entrega" value={city} onChange={setCity} options={['Sabaneta', ...cityRates.filter((row) => row.city !== 'Sabaneta').map((row) => row.city), 'Recoger en Sabaneta']} />
+                        {entrega === 'domicilio' ? <Select label="Municipio" value={ciudadDom} onChange={(value) => { setCiudadDom(value); setCity(value); }} options={['Sabaneta', ...cityRates.filter((row) => row.city !== 'Sabaneta').map((row) => row.city)]} /> : null}
+                        {entrega === 'domicilio' ? <div className="choco-span-2">
+                            <Field label="Dirección y apto / referencia" value={form.address} onChange={set('address')} placeholder="Calle 75 sur # 43-12, apto 201" error={errors.address} autoComplete="street-address" />
+                        </div> : <p className="choco-note choco-span-2">Recoges en el taller de Sabaneta. Te avisamos por WhatsApp cuando tu pedido esté listo.</p>}
                         <div className="choco-span-2">
-                            <Field label="Dirección" value={form.address} onChange={set('address')} placeholder="Calle 75 sur # 43-12, apto 201" error={errors.address} autoComplete="street-address" />
-                        </div>
-                        <div className="choco-span-2">
-                            <Field label="Notas para el domiciliario o el mensaje de la tarjeta" value={form.notes} onChange={set('notes')} placeholder="Timbre 2B. La tarjeta dice: Feliz cumple, mamá." />
+                            <Field label="Mensaje para la tarjeta escrita a mano (opcional)" value={form.notes} onChange={set('notes')} placeholder="Feliz cumple, mamá." />
                         </div>
                     </div>
                 </section>
 
                 <section className="choco-card">
-                    <p className="choco-card-title">2. ¿Cómo pagas?</p>
+                    <p className="choco-card-title">2. Método de pago</p>
                     <div className="choco-methods">
                         {([
-                            { id: 'Tarjeta', title: 'Tarjeta', note: 'Crédito o débito, pago inmediato' },
-                            { id: 'Nequi', title: 'Nequi', note: 'Confirmas en tu celular' },
-                            { id: 'Contraentrega', title: 'Contraentrega', note: 'Pagas en efectivo al recibir' },
+                            { id: 'Nequi', title: 'Nequi', note: 'Confirmación al instante' },
+                            { id: 'Tarjeta', title: 'Tarjeta', note: 'Débito o crédito' },
+                            { id: 'Contraentrega', title: 'Contraentrega', note: 'Paga al recibir' },
                         ] as const).map((option) => (
                             <button
                                 key={option.id}
@@ -318,6 +357,11 @@ export function CheckoutPage() {
                         ))}
                     </div>
 
+                    {method === 'Nequi' ? <div className="choco-nequi">
+                        <span>Cuenta Nequi oficial:</span>
+                        <strong>304 427 6939</strong>
+                    </div> : null}
+
                     {method === 'Tarjeta' ? <div className="choco-form-grid">
                         <div className="choco-span-2">
                             <Field
@@ -331,8 +375,8 @@ export function CheckoutPage() {
                                 error={errors.card}
                             />
                         </div>
-                        <Field label="Vence" value={card.expiry} onChange={(value) => setCard((current) => ({ ...current, expiry: formatExpiry(value) }))} placeholder="12/28" inputMode="numeric" maxLength={5} />
-                        <Field label="Código de seguridad" value={card.cvv} onChange={(value) => setCard((current) => ({ ...current, cvv: onlyDigits(value).slice(0, 4) }))} placeholder="123" inputMode="numeric" maxLength={4} />
+                        <Field label="Vencimiento" value={card.expiry} onChange={(value) => setCard((current) => ({ ...current, expiry: formatExpiry(value) }))} placeholder="12/28" inputMode="numeric" maxLength={5} />
+                        <Field label="CVV" value={card.cvv} onChange={(value) => setCard((current) => ({ ...current, cvv: onlyDigits(value).slice(0, 4) }))} placeholder="123" inputMode="numeric" maxLength={4} />
                         <div className="choco-span-2">
                             <Field label="Nombre en la tarjeta" value={card.holder} onChange={(value) => setCard((current) => ({ ...current, holder: value }))} placeholder="CAMILA RESTREPO" autoComplete="cc-name" />
                         </div>
@@ -340,34 +384,46 @@ export function CheckoutPage() {
 
                     {method === 'Nequi' ? <p className="choco-note">En producción el cliente recibe la notificación de Nequi y aprueba el pago. En modo prueba se aprueba al instante.</p> : null}
                     {method === 'Contraentrega' ? <p className="choco-note">Disponible en Sabaneta, Envigado, Itagüí y La Estrella. Pagas en efectivo cuando recibes.</p> : null}
-
                     {method === 'Tarjeta' ? <p className="choco-note">Tarjetas de prueba: 4242 4242 4242 4242 aprueba y 4111 1111 1111 1111 rechaza. No se cobra dinero real.</p> : null}
                     {result && !result.ok ? <p className="choco-error">{result.message}</p> : null}
                 </section>
             </div>
 
             <aside className="choco-summary is-sticky">
-                <p className="choco-summary-title">Tu pedido</p>
-                <ul className="choco-summary-lines">
+                <p className="choco-summary-title">Tu pedido ({unidades})</p>
+                <ul className="choco-summary-lines is-thumbs">
                     {cart.map((line) => {
                         const product = products.find((row) => row.slug === line.slug);
                         if (!product) return null;
                         return <li key={line.slug}>
-                            <span>{line.qty} × {product.name}</span>
-                            <span>{money(product.price * line.qty)}</span>
+                            <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
+                            <span className="choco-sum-line-copy">{line.qty} × {product.name}</span>
+                            <span className="choco-sum-line-price">{money(product.price * line.qty)}</span>
                         </li>;
                     })}
                 </ul>
                 <dl className="choco-totals">
                     <div><dt>Subtotal</dt><dd>{money(cartSubtotal)}</dd></div>
-                    <div><dt>Envío a {city}</dt><dd>{shipping === 0 ? 'Gratis' : money(shipping)}</dd></div>
-                    <div className="is-grand"><dt>Total</dt><dd>{money(cartTotal)}</dd></div>
+                    <div><dt>{entrega === 'taller' ? 'Recogida en el taller' : `Envío a ${ciudadDom}`}</dt><dd>{shipping === 0 ? 'Gratis' : money(shipping)}</dd></div>
+                    <div className="is-grand"><dt>Total a pagar</dt><dd>{money(cartTotal)}</dd></div>
                 </dl>
                 <button type="button" className="choco-btn is-primary is-block" onClick={() => void submit()} disabled={busy}>
-                    {busy ? 'Procesando pago…' : method === 'Contraentrega' ? 'Confirmar pedido' : `Pagar ${money(cartTotal)}`}
+                    {busy ? 'Procesando pago…' : `Confirmar pedido · ${money(cartTotal)}`}
                 </button>
                 <p className="choco-note">Pasarela en modo de prueba. Al pagar se genera el pedido y la factura.</p>
             </aside>
+        </div>
+
+        {/* Barra fija en celular con el total y el botón de pagar, como el mockup. */}
+        <div className="choco-cart-bar">
+            <div className="choco-cart-bar-total"><span>Total</span><strong>{money(cartTotal)}</strong></div>
+            <a className="choco-cart-bar-wa" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="Escribir por WhatsApp">
+                <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+            </a>
+            <button type="button" className="choco-cart-bar-pay" onClick={() => void submit()} disabled={busy}>
+                <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                {busy ? 'Procesando…' : 'Confirmar pedido'}
+            </button>
         </div>
     </>;
 }
