@@ -3,9 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
-import { CategoryStrip, HeroBanner, TrustBar } from './hero';
-import cajaX10 from '../photos/caja-x10.jpg';
-import flor from '../photos/flor-combinada.jpg';
+import { DealsStrip, HeroBanner, TrustBar } from './hero';
 import logo from '../photos/logo.jpg';
 
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
@@ -37,15 +35,16 @@ export function ProductTile({ product }: { product: Product }) {
 }
 
 export function Home() {
-    const { products } = useStore();
-    const featured = products.filter((product) => product.featured).slice(0, 10);
-    const shown = featured.length ? featured : products.slice(0, 10);
+    const { products, selectProduct } = useStore();
+    const destacados = products.filter((product) => product.featured);
+    const catalogo = (destacados.length ? destacados : products).slice(0, 10);
+    const mini = [products.find((product) => product.slug === 'caja-corazones-x10'), products.find((product) => product.slug === 'rosa-de-chocolate-blanco')].filter(Boolean) as typeof products;
     return <>
         <HeroBanner />
 
         <TrustBar />
 
-        <CategoryStrip categories={Array.from(new Set(products.map((product) => product.category)))} />
+        <DealsStrip products={products} />
 
         <section className="choco-section" id="catalogo">
             <div className="choco-section-head is-left">
@@ -56,26 +55,28 @@ export function Home() {
                 <span className="choco-count">{products.length} productos</span>
             </div>
             <div className="choco-grid">
-                {shown.map((product) => <ProductTile key={product.slug} product={product} />)}
+                {catalogo.map((product) => <ProductTile key={product.slug} product={product} />)}
             </div>
             <div className="choco-section-foot">
                 <Link to="/tienda" className="choco-btn">Ver todo el catálogo</Link>
             </div>
         </section>
 
-        <section className="choco-band" id="cajas">
-            <div className="choco-band-photos">
-                <img src={cajaX10} alt="Caja de chocolates personalizada" loading="lazy" decoding="async" />
-                <img src={flor} alt="Flor de chocolate combinado" loading="lazy" decoding="async" />
-            </div>
-            <div className="choco-band-copy">
+        <section className="choco-pink" id="cajas">
+            <div className="choco-pink-copy">
                 <p className="choco-eyebrow">Cajas personalizadas en 24 horas</p>
                 <h2 className="choco-h2">Arma una caja con tu mensaje y color de lazo</h2>
                 <p className="choco-body">Escoge entre 10 o 20 chocolates artesanales, elige el color del lazo y dinos qué escribir a mano en la tarjeta. Ideal para cumpleaños, amor y amistad o fechas de empresa.</p>
                 <a className="choco-btn is-primary" href={WHATSAPP} target="_blank" rel="noreferrer">
                     <span className="material-symbols-outlined" aria-hidden="true">chat</span>
-                    Pedir mi caja por WhatsApp 313 764 6630
+                    Pedir mi caja por WhatsApp
                 </a>
+            </div>
+            <div className="choco-pink-cards">
+                {mini.map((product) => <Link key={product.slug} to="/producto" className="choco-mini" onClick={() => selectProduct(product.slug)}>
+                    <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
+                    <span>{product.name}</span>
+                </Link>)}
             </div>
         </section>
 
@@ -93,10 +94,14 @@ export function Shop() {
     const { products } = useStore();
     const [params] = useSearchParams();
     const fromUrl = params.get('cat') ?? 'Todos';
+    const query = (params.get('q') ?? '').trim().toLowerCase();
     const [filter, setFilter] = React.useState(fromUrl);
     React.useEffect(() => { setFilter(params.get('cat') ?? 'Todos'); }, [params]);
     const categories = ['Todos', ...Array.from(new Set(products.map((product) => product.category)))];
-    const visible = filter === 'Todos' ? products : products.filter((product) => product.category === filter);
+    const porCategoria = filter === 'Todos' ? products : products.filter((product) => product.category === filter);
+    const visible = query
+        ? porCategoria.filter((product) => `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(query))
+        : porCategoria;
     return <>
         <header className="choco-page-head">
             <p className="choco-eyebrow">Tienda</p>
@@ -113,7 +118,7 @@ export function Shop() {
         <div className="choco-grid">
             {visible.map((product) => <ProductTile key={product.slug} product={product} />)}
         </div>
-        <p className="choco-note">{visible.length} de {products.length} productos. Los precios son de ejemplo y se confirman por WhatsApp.</p>
+        <p className="choco-note">{query ? `Resultados para "${query}": ` : ''}{visible.length} de {products.length} productos. Los precios son de ejemplo y se confirman por WhatsApp.</p>
     </>;
 }
 

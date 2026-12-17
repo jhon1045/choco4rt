@@ -27,6 +27,10 @@ export type Product = {
     details: { label: string; value: string }[];
     stock: number;
     active: boolean;
+    /** Precio anterior real, solo si hay una oferta vigente. */
+    previousPrice?: number;
+    /** Fecha y hora reales de cierre de la oferta (ISO). */
+    offerEndsAt?: string;
     badge?: string;
     featured?: boolean;
 };

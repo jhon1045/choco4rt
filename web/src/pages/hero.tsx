@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { money, type Category } from '../data';
+import { useStore } from '../store';
+import { money, type Product } from '../data';
 import banner from '../photos/hero-1.jpg';
 
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
@@ -43,20 +44,51 @@ export function TrustBar() {
     </section>;
 }
 
-const categoryIcons: Record<string, string> = {
-    Corazones: 'favorite',
-    Cajas: 'redeem',
-    Flores: 'local_florist',
-    Fresas: 'eco',
-    Bombones: 'bakery_dining',
-    Combos: 'inventory_2',
-};
+/* Ofertas relámpago: solo aparece si hay productos con precio anterior real y fecha de cierre futura. */
+function restante(hasta: number, ahora: number) {
+    const diff = Math.max(0, hasta - ahora);
+    const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+}
 
-export function CategoryStrip({ categories }: { categories: Category[] }) {
-    return <nav className="choco-catstrip" aria-label="Categorías">
-        {categories.map((category) => <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catstrip-item">
-            <span className="material-symbols-outlined" aria-hidden="true">{categoryIcons[category] ?? 'redeem'}</span>
-            <span>{category}</span>
-        </Link>)}
-    </nav>;
+export function DealsStrip({ products }: { products: Product[] }) {
+    const { selectProduct } = useStore();
+    const [ahora, setAhora] = React.useState(() => Date.now());
+    React.useEffect(() => {
+        const id = window.setInterval(() => setAhora(Date.now()), 1000);
+        return () => window.clearInterval(id);
+    }, []);
+
+    const ofertas = products.filter((product) =>
+        product.previousPrice
+        && product.previousPrice > product.price
+        && product.offerEndsAt
+        && new Date(product.offerEndsAt).getTime() > ahora);
+    if (!ofertas.length) return null;
+
+    const cierre = Math.min(...ofertas.map((product) => new Date(product.offerEndsAt as string).getTime()));
+
+    return <section className="choco-deals" aria-label="Ofertas relámpago">
+        <div className="choco-deals-head">
+            <div className="choco-deals-title">
+                <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
+                <h2 className="choco-h2">Ofertas Relámpago</h2>
+                <span className="choco-deals-timer">Termina en <b>{restante(cierre, ahora)}</b></span>
+            </div>
+            <Link to="/tienda" className="choco-link">Ver todo</Link>
+        </div>
+        <div className="choco-deals-grid">
+            {ofertas.slice(0, 5).map((product) => {
+                const pct = Math.round((1 - product.price / (product.previousPrice as number)) * 100);
+                return <Link key={product.slug} to="/producto" className="choco-deal" onClick={() => selectProduct(product.slug)}>
+                    <span className="choco-deal-pct">-{pct}%</span>
+                    <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
+                    <p className="choco-deal-name">{product.name}</p>
+                    <p className="choco-deal-price">{money(product.price)} <s>{money(product.previousPrice as number)}</s></p>
+                </Link>;
+            })}
+        </div>
+    </section>;
 }

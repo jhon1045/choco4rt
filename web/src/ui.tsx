@@ -1,29 +1,66 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from './store';
 import { money } from './data';
 import logo from './photos/logo.jpg';
 
+const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
+
 export function SiteHeader() {
-    const { cartCount } = useStore();
+    const { cartCount, products } = useStore();
+    const navigate = useNavigate();
+    const [term, setTerm] = React.useState('');
+    const categories = Array.from(new Set(products.map((product) => product.category)));
+
+    const buscar = (event: React.FormEvent) => {
+        event.preventDefault();
+        const limpio = term.trim();
+        navigate(limpio ? `/tienda?q=${encodeURIComponent(limpio)}` : '/tienda');
+    };
+
     return <header className="choco-top">
-        <p className="choco-announce">Envío gratis desde {money(120000)} · Pedidos hoy para entrega mañana</p>
+        <div className="choco-announce">
+            <span>Envío gratis desde {money(120000)}</span>
+            <span>Recogida sin costo en Sabaneta</span>
+            <span>Nequi · Tarjeta · Contraentrega</span>
+        </div>
         <div className="choco-top-in">
             <Link to="/" className="choco-brand">
                 <img src={logo} alt="Logo de choco4RT" className="choco-brand-mark" />
                 <span className="choco-brand-text">choco4RT<em>arte y chocolate</em></span>
             </Link>
-            <nav className="choco-nav" aria-label="Tienda">
-                <Link to="/tienda">Tienda</Link>
-                <Link to="/#cajas">Cajas personalizadas</Link>
-                <Link to="/#nosotros">Nosotros</Link>
-                <Link to="/#contacto">Contacto</Link>
-            </nav>
-            <Link to="/carrito" className="choco-cart" aria-label={`Carrito, ${cartCount} productos`}>
-                Carrito
-                <span className="choco-cart-count">{cartCount}</span>
-            </Link>
+            <form className="choco-search" role="search" onSubmit={buscar}>
+                <input
+                    type="search"
+                    value={term}
+                    onChange={(event) => setTerm(event.target.value)}
+                    placeholder="Buscar corazones, rosas, fresas, cajas personalizadas…"
+                    aria-label="Buscar en el catálogo"
+                />
+                <button type="submit" aria-label="Buscar">
+                    <span className="material-symbols-outlined" aria-hidden="true">search</span>
+                </button>
+            </form>
+            <div className="choco-top-actions">
+                <a className="choco-top-link" href={WHATSAPP} target="_blank" rel="noreferrer">
+                    <span className="material-symbols-outlined" aria-hidden="true">redeem</span>
+                    Armar mi caja
+                </a>
+                <a className="choco-top-link" href={WHATSAPP} target="_blank" rel="noreferrer">
+                    <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+                    WhatsApp
+                </a>
+                <Link to="/carrito" className="choco-cart" aria-label={`Carrito, ${cartCount} productos`}>
+                    <span className="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    Carrito
+                    <span className="choco-cart-count">{cartCount}</span>
+                </Link>
+            </div>
         </div>
+        <nav className="choco-catrow" aria-label="Categorías">
+            <Link to="/tienda" className="choco-catrow-pill is-all">Todo el catálogo</Link>
+            {categories.map((category) => <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catrow-pill">{category}</Link>)}
+        </nav>
     </header>;
 }
 
