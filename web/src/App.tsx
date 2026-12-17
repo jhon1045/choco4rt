@@ -1,7 +1,7 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './store';
-import { MobileBottomNav, SiteFooter, SiteHeader } from './ui';
+import { MobileBottomNav, MOSTRAR_PIE, SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
 import { BoutiqueHome } from './pages/boutique';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
@@ -35,7 +35,7 @@ export function App() {
                         <Route path="*" element={<Home />} />
                     </Routes>
                 </main>
-                <SiteFooter />
+                {MOSTRAR_PIE ? <SiteFooter /> : null}
                 <MobileBottomNav />
             </div>
         </StoreProvider>

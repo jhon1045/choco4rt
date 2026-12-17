@@ -60,6 +60,9 @@ export function SiteHeader() {
     </header>;
 }
 
+/* El pie queda detrás de esta bandera: ponla en true para volver a mostrarlo. */
+export const MOSTRAR_PIE = false;
+
 export function SiteFooter() {
     return <footer className="choco-foot" id="contacto">
         <div className="choco-foot-grid">
