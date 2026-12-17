@@ -549,28 +549,30 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-modal-close:hover { background: var(--ds-raised); }
 .choco-modal-close .material-symbols-outlined { font-size: 19px; }
 
-.choco-modal-top { display: grid; grid-template-columns: 132px 1fr; gap: 14px; padding: 14px 0 4px; align-items: start; }
+.choco-modal-top { display: grid; grid-template-columns: 136px 1fr; gap: 18px; padding: 20px 0 0; align-items: start; }
 .choco-modal-photo { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--ds-hairline); background: var(--ds-raised); }
 .choco-modal-photo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
 .choco-modal-info { display: flex; flex-direction: column; gap: 2px; }
-.choco-modal-cat { margin: 0; font-family: var(--ds-font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.25px; text-transform: uppercase; color: var(--ds-ink-3); }
-.choco-modal-price { margin: 2px 0 0; font-family: var(--ds-font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--ds-accent); font-variant-numeric: tabular-nums; }
+.choco-modal-cat { margin: 0; font-family: var(--ds-font-display); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ds-ink-3); }
+.choco-modal-price { margin: 8px 0 0; font-family: var(--ds-font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.05; color: var(--ds-accent); font-variant-numeric: tabular-nums; }
 .choco-modal-was { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ds-ink-3); }
 .choco-modal-was s { text-decoration: line-through; }
 .choco-modal-off { background: var(--ds-accent-soft); color: var(--ds-accent); font-family: var(--ds-font-display); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-.choco-modal-stock { margin: 6px 0 0; font-size: 12px; color: var(--ds-ink-3); }
+.choco-modal-stock { margin: 12px 0 0; font-size: 11.5px; line-height: 16px; color: var(--ds-ink-3); }
 
-.choco-ship { padding: 14px 0 4px; }
-.choco-ship-text { margin: 0 0 7px; font-size: 13px; color: var(--ds-ink-2); }
-.choco-ship-text b { color: var(--ds-ink); }
-.choco-ship-bar { height: 7px; border-radius: 999px; background: var(--ds-raised); overflow: hidden; }
+.choco-ship { margin: 22px 0 0; padding: 14px 16px 16px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: var(--ds-raised); }
+.choco-ship-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+.choco-ship-icon { font-size: 20px; line-height: 1; color: var(--ds-ink-2); flex: 0 0 auto; }
+.choco-ship-text { margin: 0; font-size: 13px; line-height: 18px; color: var(--ds-ink-2); }
+.choco-ship-text b { color: var(--ds-ink); font-weight: 700; }
+.choco-ship-bar { height: 7px; border-radius: 999px; background: #e7e3e2; overflow: hidden; }
 .choco-ship-bar span { display: block; height: 100%; background: var(--ds-teal); border-radius: 999px; transition: width 0.25s ease; }
 
-.choco-modal-buy { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; flex-wrap: wrap; }
+.choco-modal-buy { display: flex; align-items: center; gap: 12px; padding: 22px 0 0; flex-wrap: wrap; }
 .choco-modal-add { flex: 1 1 220px; }
 .choco-modal .choco-qty { height: 44px; }
 
-.choco-rel { padding: 14px 0 2px; border-top: 1px solid var(--ds-hairline); margin-top: 10px; }
+.choco-rel { padding: 18px 0 2px; border-top: 1px solid var(--ds-hairline); margin-top: 22px; }
 .choco-rel-label { margin: 0 0 8px; font-family: var(--ds-font-display); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.25px; color: var(--ds-ink-3); }
 .choco-rel-card { display: flex; align-items: center; gap: 12px; border: 1px solid var(--ds-hairline); border-radius: 10px; padding: 8px; }
 .choco-rel-card img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; display: block; flex: 0 0 auto; }
@@ -586,8 +588,8 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-modal-grip { display: none; }
     .choco-modal-head { padding-bottom: 12px; }
     .choco-modal-title { font-size: 16px; }
-    .choco-modal-top { grid-template-columns: 180px 1fr; gap: 18px; }
-    .choco-modal-price { font-size: 32px; }
+    .choco-modal-top { grid-template-columns: 184px 1fr; gap: 24px; padding-top: 22px; }
+    .choco-modal-price { font-size: 36px; }
 }
 
 @keyframes choco-fade { from { opacity: 0; } to { opacity: 1; } }

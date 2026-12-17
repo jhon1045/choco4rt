@@ -103,11 +103,14 @@ export function ProductModal() {
             </div>
 
             <div className="choco-ship">
-                <p className="choco-ship-text" aria-live="polite">
-                    {falta > 0
-                        ? <>Faltan <b>{money(falta)}</b> para envío GRATIS</>
-                        : <>Ya tienes <b>envío GRATIS</b></>}
-                </p>
+                <div className="choco-ship-row">
+                    <span className="material-symbols-outlined choco-ship-icon" aria-hidden="true">local_shipping</span>
+                    <p className="choco-ship-text" aria-live="polite">
+                        {falta > 0
+                            ? <>Faltan <b>{money(falta)}</b> para envío GRATIS</>
+                            : <>Ya tienes <b>envío GRATIS</b></>}
+                    </p>
+                </div>
                 <div
                     className="choco-ship-bar"
                     role="progressbar"
