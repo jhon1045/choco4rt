@@ -19,12 +19,15 @@ export function SiteHeader() {
     };
 
     return <header className="choco-top">
-        <div className="choco-announce">
-            <span>Envío gratis desde {money(120000)}</span>
-            <span>Recogida sin costo en Sabaneta</span>
-            <span>Nequi · Tarjeta · Contraentrega</span>
+        <div className="choco-top-bleed is-announce">
+            <div className="choco-top-inner choco-announce">
+                <span>Envío gratis desde {money(120000)}</span>
+                <span>Recogida sin costo en Sabaneta</span>
+                <span>Nequi · Tarjeta · Contraentrega</span>
+            </div>
         </div>
-        <div className="choco-top-in">
+        <div className="choco-top-bleed is-head">
+            <div className="choco-top-inner choco-top-in">
             <Link to="/" className="choco-brand">
                 <img src={logo} alt="Logo de choco4RT" className="choco-brand-mark" />
                 <span className="choco-brand-text">choco4RT<em>arte y chocolate</em></span>
@@ -52,11 +55,14 @@ export function SiteHeader() {
                     <span className="choco-cart-count">{cartCount}</span>
                 </Link>
             </div>
+            </div>
         </div>
-        <nav className="choco-catrow" aria-label="Categorías">
-            <Link to="/tienda" className="choco-catrow-pill is-all">Todo el catálogo</Link>
-            {categories.map((category) => <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catrow-pill">{category}</Link>)}
-        </nav>
+        <div className="choco-top-inner">
+            <nav className="choco-catrow" aria-label="Categorías">
+                <Link to="/tienda" className="choco-catrow-pill is-all">Todo el catálogo</Link>
+                {categories.map((category) => <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catrow-pill">{category}</Link>)}
+            </nav>
+        </div>
     </header>;
 }
 

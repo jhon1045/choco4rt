@@ -12,8 +12,9 @@ import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, Ad
 export function App() {
     return (
         <StoreProvider>
+            {/* El encabezado va fuera de la columna para que sus franjas lleguen de borde a borde. */}
+            <SiteHeader />
             <div className="choco-shell">
-                <SiteHeader />
                 <main className="choco-main">
                     <Routes>
                         <Route path="/" element={<Home />} />
@@ -37,9 +38,9 @@ export function App() {
                     </Routes>
                 </main>
                 {MOSTRAR_PIE ? <SiteFooter /> : null}
-                <ProductModal />
-                <MobileBottomNav />
             </div>
+            <MobileBottomNav />
+            <ProductModal />
         </StoreProvider>
     );
 }

@@ -636,3 +636,15 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-ship-text { font-size: 14.5px; }
     .choco-rel-name { font-size: 14.5px; }
 }
+
+/* Encabezado a todo el ancho: las franjas llegan de borde a borde y el contenido queda en la misma columna del resto. */
+.choco-top-bleed { width: 100%; }
+.choco-top-bleed.is-announce { background: var(--ds-accent); }
+.choco-top-bleed.is-head { background: #fff; border-bottom: 1px solid var(--ds-hairline); }
+.choco-top-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+.choco-announce { border-radius: 0; background: none; padding-top: 8px; padding-bottom: 8px; }
+.choco-top-in { border-bottom: 0; }
+.choco-main { margin-top: 32px; }
+@media (min-width: 1080px) {
+    .choco-top-inner { padding-left: 24px; padding-right: 24px; }
+}
