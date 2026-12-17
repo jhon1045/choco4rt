@@ -89,7 +89,6 @@ export function Home() {
                         <span className="material-symbols-outlined" aria-hidden="true">chat</span>
                         Pedir mi caja por WhatsApp
                     </a>
-                    <span className="choco-pink-phone">313 764 6630</span>
                 </div>
             </div>
             <div className="choco-pink-cards">
