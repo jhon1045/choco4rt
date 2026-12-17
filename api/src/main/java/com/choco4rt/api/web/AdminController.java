@@ -16,12 +16,15 @@ import com.choco4rt.api.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.Pattern;
 
 import java.util.List;
 import java.util.Map;
 
 @RestController
+@Validated
 @RequestMapping("/api/admin")
 public class AdminController {
 
@@ -86,7 +89,9 @@ public class AdminController {
 
     @PatchMapping("/pedidos/{numero}/estado")
     @Transactional
-    public Map<String, String> cambiarEstado(@PathVariable String numero, @Valid @RequestBody ActualizarEstadoRequest request) {
+    public Map<String, String> cambiarEstado(
+            @PathVariable @Pattern(regexp = "^CH-[0-9]{1,10}$", message = "Número de pedido no válido") String numero,
+            @Valid @RequestBody ActualizarEstadoRequest request) {
         pedidoService.actualizarEstado(numero, request.estado());
         return Map.of("numero", numero, "estado", request.estado());
     }
@@ -110,7 +115,7 @@ public class AdminController {
         return productos.findAll();
     }
 
-    public record NuevoProductoRequest(@jakarta.validation.constraints.NotBlank String slug,
+    public record NuevoProductoRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern(regexp = "^[a-z0-9][a-z0-9-]{0,79}$", message = "Slug no válido") String slug,
                                        @jakarta.validation.constraints.NotBlank String nombre,
                                        @jakarta.validation.constraints.NotBlank String categoria,
                                        @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer precio,
@@ -137,7 +142,9 @@ public class AdminController {
 
     @PatchMapping("/productos/{slug}")
     @Transactional
-    public Producto actualizarProducto(@PathVariable String slug, @Valid @RequestBody ProductoRequest request) {
+    public Producto actualizarProducto(
+            @PathVariable @Pattern(regexp = "^[a-z0-9][a-z0-9-]{0,79}$", message = "Slug no válido") String slug,
+            @Valid @RequestBody ProductoRequest request) {
         Producto producto = productos.findBySlug(slug)
                 .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
         validarOferta(request.precio(), request.precioAnterior(), request.ofertaHasta());

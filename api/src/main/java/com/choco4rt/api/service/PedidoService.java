@@ -17,6 +17,9 @@ import java.util.List;
 @Service
 public class PedidoService {
 
+    private static final String SQL_PEDIDO = "select nextval('pedido_numero_seq')";
+    private static final String SQL_FACTURA = "select nextval('factura_numero_seq')";
+
     private final ClienteRepository clientes;
     private final ProductoRepository productos;
     private final PedidoRepository pedidos;
@@ -81,7 +84,7 @@ public class PedidoService {
 
         int costoEnvio = envio.calcular(req.ciudad(), subtotal);
         int total = subtotal + costoEnvio;
-        String numero = "CH-" + siguiente("pedido_numero_seq");
+        String numero = "CH-" + siguientePedido();
         String estadoPedido = "contraentrega".equals(req.metodoPago()) ? "pendiente" : "pagado";
 
         Pedido pedido = Pedido.builder()
@@ -105,7 +108,7 @@ public class PedidoService {
         });
         pedidos.save(pedido);
 
-        String numeroFactura = "FE-" + String.format("%04d", siguiente("factura_numero_seq"));
+        String numeroFactura = "FE-" + String.format("%04d", siguienteFactura());
         int ivaIncluido = (int) Math.round(total - (total / 1.19));
 
         facturas.save(Factura.builder()
@@ -156,8 +159,20 @@ public class PedidoService {
         pedido.setEstado(estado);
     }
 
-    private long siguiente(String secuencia) {
-        Object valor = em.createNativeQuery("select nextval('" + secuencia + "')").getSingleResult();
+    /**
+     * Los consecutivos salen de secuencias fijas de la base. La consulta es una
+     * constante del código: no se arma con texto que venga de la petición.
+     */
+    private long siguientePedido() {
+        return siguiente(SQL_PEDIDO);
+    }
+
+    private long siguienteFactura() {
+        return siguiente(SQL_FACTURA);
+    }
+
+    private long siguiente(String consulta) {
+        Object valor = em.createNativeQuery(consulta).getSingleResult();
         return ((Number) valor).longValue();
     }
 }

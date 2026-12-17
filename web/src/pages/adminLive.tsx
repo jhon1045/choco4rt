@@ -5,7 +5,10 @@ import { StatusPill } from '../ui';
 import { AdminLayout } from './admin';
 import {
     adminLogin,
+    adminLogout,
+    adminRefresh,
     adminToken,
+    SESION_VENCIDA,
     cambiarEstado,
     crearProducto,
     getClientes,
@@ -97,12 +100,40 @@ function LoginPanel() {
 /** Toda la sección /admin pasa por aquí: sin sesión válida no se ve nada. */
 export function AdminGate({ children }: { children?: React.ReactNode }) {
     const [token, setToken] = React.useState(() => adminToken.get());
+
     React.useEffect(() => {
-        const onStorage = () => setToken(adminToken.get());
-        window.addEventListener('storage', onStorage);
-        return () => window.removeEventListener('storage', onStorage);
+        const sincronizar = () => setToken(adminToken.get());
+        // Renueva el token mientras la pestaña siga abierta y queden menos de 15 minutos.
+        const renovar = async () => {
+            if (!adminToken.get() || adminToken.vencido()) return;
+            if (adminToken.minutosRestantes() > 15) return;
+            try {
+                await adminRefresh();
+            } catch {
+                /* si no se puede renovar, el reloj de abajo cierra la sesión */
+            }
+            sincronizar();
+        };
+        void renovar();
+        const reloj = window.setInterval(() => {
+            if (!adminToken.get()) return;
+            if (adminToken.vencido()) {
+                adminToken.clear();
+                sincronizar();
+                return;
+            }
+            void renovar();
+        }, 60_000);
+        window.addEventListener('storage', sincronizar);
+        window.addEventListener(SESION_VENCIDA, sincronizar);
+        return () => {
+            window.clearInterval(reloj);
+            window.removeEventListener('storage', sincronizar);
+            window.removeEventListener(SESION_VENCIDA, sincronizar);
+        };
     }, []);
-    if (!token) return <LoginPanel />;
+
+    if (!token || adminToken.vencido()) return <LoginPanel />;
     return <>{children ?? <Outlet />}</>;
 }
 

@@ -7,9 +7,12 @@ import com.choco4rt.api.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.Pattern;
 
 @RestController
+@Validated
 @RequestMapping("/api/pedidos")
 public class PedidoController {
 
@@ -25,7 +28,8 @@ public class PedidoController {
     }
 
     @GetMapping("/{numero}")
-    public EstadoPedidoResponse estado(@PathVariable String numero) {
+    public EstadoPedidoResponse estado(
+            @PathVariable @Pattern(regexp = "^CH-[0-9]{1,10}$", message = "Número de pedido no válido") String numero) {
         return pedidos.estado(numero);
     }
 }

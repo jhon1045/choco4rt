@@ -2,6 +2,22 @@ import { api } from './config';
 
 const TOKEN_KEY = 'choco4rt-admin-token';
 
+/** Aviso para que el panel vuelva al login en cuanto la sesión deja de servir. */
+export const SESION_VENCIDA = 'choco4rt-sesion-vencida';
+
+/** Lee la fecha de vencimiento (exp) que trae el token. 0 si no se puede leer. */
+function venceEn(token: string): number {
+    try {
+        const carga = token.split('.')[1];
+        if (!carga) return 0;
+        const normal = carga.replace(/-/g, '+').replace(/_/g, '/');
+        const datos = JSON.parse(atob(normal + '='.repeat((4 - (normal.length % 4)) % 4))) as { exp?: number };
+        return typeof datos.exp === 'number' ? datos.exp * 1000 : 0;
+    } catch {
+        return 0;
+    }
+}
+
 export const adminToken = {
     get: () => {
         try { return sessionStorage.getItem(TOKEN_KEY) ?? ''; } catch { return ''; }
@@ -11,6 +27,20 @@ export const adminToken = {
     },
     clear: () => {
         try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* modo privado */ }
+    },
+    /** Minutos que le quedan a la sesión; 0 si ya venció o no hay token. */
+    minutosRestantes: () => {
+        const token = adminToken.get();
+        if (!token) return 0;
+        const expira = venceEn(token);
+        if (!expira) return 0;
+        return Math.max(0, Math.round((expira - Date.now()) / 60_000));
+    },
+    vencido: () => {
+        const token = adminToken.get();
+        if (!token) return true;
+        const expira = venceEn(token);
+        return expira > 0 ? Date.now() > expira - 5_000 : false;
     },
 };
 
@@ -27,13 +57,33 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     });
     if (response.status === 401 || response.status === 403) {
         adminToken.clear();
+        window.dispatchEvent(new Event(SESION_VENCIDA));
         throw new Error('La sesión venció. Vuelve a entrar.');
     }
     if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
         throw new Error((detail as { error?: string }).error || `Error ${response.status}`);
     }
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
+}
+
+/** Cambia el token por uno nuevo mientras la sesión siga abierta. */
+export async function adminRefresh() {
+    const result = await call<{ token: string }>('/api/auth/refresh', { method: 'POST' });
+    adminToken.set(result.token);
+    return result;
+}
+
+/** Cierra la sesión en el servidor (el token queda bloqueado) y borra el del navegador. */
+export async function adminLogout() {
+    try {
+        await call<void>('/api/auth/logout', { method: 'POST' });
+    } catch {
+        /* si el token ya venció da igual: igual se borra */
+    }
+    adminToken.clear();
+    window.dispatchEvent(new Event(SESION_VENCIDA));
 }
 
 export async function adminLogin(email: string, password: string) {

@@ -4,6 +4,15 @@ server:
   error:
     include-message: never
     include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+  tomcat:
+    max-http-form-post-size: 100KB
+    max-swallow-size: 200KB
+    max-connections: 2000
+    threads:
+      max: 50
 
 spring:
   application:
@@ -28,20 +37,26 @@ spring:
     baseline-on-migrate: true
   jackson:
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 2MB
 
 management:
   endpoints:
+    enabled-by-default: false
     web:
       exposure:
         include: health
   endpoint:
     health:
+      enabled: true
       show-details: never
 
 app:
   jwt:
     secret: ${JWT_SECRET}
-    ttl-minutes: ${JWT_TTL_MINUTES:120}
+    ttl-minutes: ${JWT_TTL_MINUTES:90}
   cors:
     allowed-origins: ${ALLOWED_ORIGINS:https://files.instinct.com}
   public-site: ${PUBLIC_SITE:https://files.instinct.com}

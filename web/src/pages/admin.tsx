@@ -4,6 +4,7 @@ import { dataModel, longDate, money, shortDate, type OrderStatus } from '../data
 import { useStore } from '../store';
 import { StatusPill } from '../ui';
 import { paymentConfig, storeConfig } from '../config';
+import { adminLogout } from '../adminApi';
 
 const STATUSES: OrderStatus[] = ['Pendiente', 'Pagado', 'Alistando', 'Enviado', 'Entregado', 'Cancelado'];
 
@@ -36,10 +37,16 @@ export function AdminLayout({ active, title, subtitle, note, action, children }:
                     </Link>)}
                 </nav>
             </div>
-            <Link to="/" className="adm-store">
-                <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
-                <span>Ver tienda pública</span>
-            </Link>
+            <div className="adm-side-foot">
+                <Link to="/" className="adm-store">
+                    <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
+                    <span>Ver tienda pública</span>
+                </Link>
+                <button type="button" className="adm-store adm-salir" onClick={() => { void adminLogout(); }}>
+                    <span className="material-symbols-outlined" aria-hidden="true">logout</span>
+                    <span>Cerrar sesión</span>
+                </button>
+            </div>
         </aside>
 
         <header className="adm-mobhead">
@@ -47,7 +54,10 @@ export function AdminLayout({ active, title, subtitle, note, action, children }:
                 <span className="adm-brand-dot"><span className="material-symbols-outlined" aria-hidden="true">bakery_dining</span></span>
                 <span className="adm-brand-text"><strong>choco4RT Admin</strong><em>Taller Sabaneta</em></span>
             </div>
-            <Link to="/" className="adm-mobstore">Ver tienda</Link>
+            <div className="adm-mobhead-actions">
+                <Link to="/" className="adm-mobstore">Ver tienda</Link>
+                <button type="button" className="adm-mobstore" onClick={() => { void adminLogout(); }}>Salir</button>
+            </div>
         </header>
 
         <main className="adm-workspace">

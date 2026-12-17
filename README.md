@@ -213,11 +213,13 @@ Los precios y el costo de envío se recalculan en el servidor al crear el pedido
 
 - HTTPS y HSTS en el borde, con `server.forward-headers-strategy=framework` para leer bien el esquema detrás del proxy.
 - Credenciales solo en variables de entorno. El repositorio no tiene llaves, tokens ni `.env` reales.
-- Login del panel con JWT firmado y contraseñas en BCrypt. El token expira y el panel exige rol ADMIN.
-- Validación de entrada con Bean Validation en cada DTO y errores controlados, sin trazas hacia el cliente.
-- Consultas por JPA con parámetros y bloqueo pesimista al descontar stock.
-- Límite de 120 peticiones por minuto por IP y 10 en el login, con cabecera `Retry-After`.
-- CORS cerrado a los orígenes de `ALLOWED_ORIGINS`.
+- Login del panel con JWT firmado (emisor, audiencia, identificador y vencimiento) y contraseñas en BCrypt costo 12. El panel exige rol ADMIN en cada ruta y la sesión se renueva o se cierra desde el panel.
+- Bloqueo de fuerza bruta: 5 intentos fallidos por correo o 20 por IP bloquean el login 15 minutos.
+- Validación de entrada con Bean Validation en cada DTO y en los parámetros de ruta; errores controlados, sin trazas ni mensajes internos hacia el cliente.
+- Consultas por JPA con parámetros y bloqueo pesimista al descontar stock; las dos SQL nativas son constantes del código.
+- Límite de 180 peticiones por minuto por IP, 10 en el login y 30 en pedidos y pagos, con `Retry-After`.
+- CORS cerrado a los orígenes de `ALLOWED_ORIGINS`, con métodos y cabeceras explícitos y sin cookies.
+- Cabeceras de seguridad en el API (HSTS, CSP sin contenido, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y en el sitio publicado.
 - Webhooks de pago con firma: SHA-256 en Wompi y token compartido en Nequi.
 
 ## Estado del proyecto
