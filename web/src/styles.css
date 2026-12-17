@@ -1230,7 +1230,14 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 /* En el celular la franja sigue igual y en el mismo lugar: después de la lista y antes del resumen. */
 @media (max-width: 899px) {
     .choco-cart-page > .choco-cart-upsell { order: 1; }
-    .choco-cart-page > .choco-cart-summary { order: 2; }
+    .choco-cart-page > .choco-cart-slot { order: 2; }
+}
+
+/* El resumen va en una celda que ocupa toda la altura de su fila. Así el sticky se detiene al final de
+   su propia columna y no se monta encima del bloque de regalo ni del pie. Sin z-index de por medio. */
+.choco-cart-slot { min-width: 0; display: block; }
+@media (min-width: 900px) {
+    .choco-cart-slot { align-self: stretch; }
 }
 
 /* En el celular el pago va solo en la barra fija de abajo: el resumen termina en el total a pagar.

@@ -126,6 +126,8 @@ export function CartPage() {
 
             </div>
 
+            {/* La celda ocupa toda la fila para que el resumen pegajoso se detenga al final de su columna. */}
+            <div className="choco-cart-slot">
             <aside className="choco-cart-summary">
                 <h2 className="choco-cart-summary-title">Resumen del pedido</h2>
                 <label className="choco-cart-city">
@@ -175,6 +177,7 @@ export function CartPage() {
                     </div>
                 </div>
             </aside>
+            </div>
             {sugeridos.length ? <section className={'choco-cart-upsell' + (falta > 0 ? '' : ' is-free')}>
                 <span className="choco-cart-upsell-eyebrow">Completa y gana envío gratis</span>
                 <div className="choco-cart-upsell-head">
