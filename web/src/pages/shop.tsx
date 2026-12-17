@@ -8,15 +8,16 @@ import { DealsStrip, HeroBanner, TrustBar } from './hero';
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
 
 export function ProductTile({ product }: { product: Product }) {
-    const { addToCart, selectProduct } = useStore();
+    const { addToCart, openQuickView } = useStore();
     const [added, setAdded] = React.useState(false);
+    const abrir = () => openQuickView(product.slug);
     return <article className="choco-tile">
-        <Link to="/producto" className="choco-tile-photo" onClick={() => selectProduct(product.slug)} aria-label={product.name}>
+        <button type="button" className="choco-tile-photo" onClick={abrir} aria-label={`Ver ${product.name}`}>
             <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
             {product.badge ? <span className="choco-tile-badge">{product.badge}</span> : null}
-        </Link>
+        </button>
         <div className="choco-tile-body">
-            <Link to="/producto" className="choco-tile-name" onClick={() => selectProduct(product.slug)}>{product.name}</Link>
+            <button type="button" className="choco-tile-name" onClick={abrir}>{product.name}</button>
             <p className="choco-tile-price">{money(product.price)}</p>
             <button
                 type="button"
@@ -27,7 +28,7 @@ export function ProductTile({ product }: { product: Product }) {
                     setTimeout(() => setAdded(false), 1600);
                 }}
             >
-                <span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
+                <span className="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
                 {added ? 'Agregado' : 'Agregar'}
             </button>
         </div>

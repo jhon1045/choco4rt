@@ -52,7 +52,7 @@ function restante(hasta: number, ahora: number) {
 }
 
 export function DealsStrip({ products }: { products: Product[] }) {
-    const { selectProduct } = useStore();
+    const { openQuickView } = useStore();
     const [ahora, setAhora] = React.useState(() => Date.now());
     React.useEffect(() => {
         const id = window.setInterval(() => setAhora(Date.now()), 1000);
@@ -80,12 +80,12 @@ export function DealsStrip({ products }: { products: Product[] }) {
         <div className="choco-deals-grid">
             {ofertas.slice(0, 5).map((product) => {
                 const pct = Math.round((1 - product.price / (product.previousPrice as number)) * 100);
-                return <Link key={product.slug} to="/producto" className="choco-deal" onClick={() => selectProduct(product.slug)}>
+                return <button key={product.slug} type="button" className="choco-deal" onClick={() => openQuickView(product.slug)} aria-label={`Ver ${product.name}`}>
                     <span className="choco-deal-pct">-{pct}%</span>
                     <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
                     <p className="choco-deal-name">{product.name}</p>
                     <p className="choco-deal-price">{money(product.price)} <s>{money(product.previousPrice as number)}</s></p>
-                </Link>;
+                </button>;
             })}
         </div>
     </section>;

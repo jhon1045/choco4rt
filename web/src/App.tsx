@@ -6,6 +6,7 @@ import { Home, ProductPage, Shop } from './pages/shop';
 import { BoutiqueHome } from './pages/boutique';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
 import { AdminData } from './pages/admin';
+import { ProductModal } from './productModal';
 import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive, AdminProductsLive } from './pages/adminLive';
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
                     </Routes>
                 </main>
                 {MOSTRAR_PIE ? <SiteFooter /> : null}
+                <ProductModal />
                 <MobileBottomNav />
             </div>
         </StoreProvider>

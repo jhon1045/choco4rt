@@ -47,6 +47,9 @@ type StoreValue = {
     clearCart: () => void;
     selectedSlug: string;
     selectProduct: (slug: string) => void;
+    quickView: string | null;
+    openQuickView: (slug: string) => void;
+    closeQuickView: () => void;
     lastOrderId: string;
     placeOrder: (input: PlaceOrderInput) => string;
     updateOrderStatus: (id: string, status: OrderStatus) => void;
@@ -69,6 +72,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const [payments, setPayments] = useState<Payment[]>(seedPayments);
     const [cart, setCart] = useState<CartLine[]>([]);
     const [selectedSlug, setSelectedSlug] = useState<string>(seedProducts[0].slug);
+    const [quickView, setQuickView] = useState<string | null>(null);
     const [city, setCity] = useState('Sabaneta');
     const [lastOrderId, setLastOrderId] = useState('');
 
@@ -196,6 +200,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setProducts((current) => current.map((product) => (product.slug === slug ? { ...product, ...patch } : product)));
 
     const selectProduct = (slug: string) => setSelectedSlug(slug);
+    const openQuickView = (slug: string) => setQuickView(slug);
+    const closeQuickView = () => setQuickView(null);
 
     const value = useMemo<StoreValue>(
         () => ({
@@ -216,12 +222,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             clearCart,
             selectedSlug,
             selectProduct,
+            quickView,
+            openQuickView,
+            closeQuickView,
             lastOrderId,
             placeOrder,
             updateOrderStatus,
             updateProduct,
         }),
-        [products, orders, customers, payments, cart, cartCount, cartSubtotal, city, shipping, selectedSlug, lastOrderId],
+        [products, orders, customers, payments, cart, cartCount, cartSubtotal, city, shipping, selectedSlug, quickView, lastOrderId],
     );
 
     return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
