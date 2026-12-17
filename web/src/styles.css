@@ -649,61 +649,43 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-top-inner { padding-left: 24px; padding-right: 24px; }
 }
 
-/* Letra un escalón más grande en toda la tienda. La base sube a 17px para lo que está en rem
-   y aquí van los tamaños que estaban fijos en píxeles. Pesos y jerarquía sin cambios. */
-html { font-size: 17px; }
-
-/* Encabezado */
-.choco-announce { font-size: 12px; }
-.choco-brand-text { font-size: 23px; }
-.choco-brand-text em { font-size: 10px; }
-.choco-brand-mark { width: 40px; height: 40px; }
-.choco-top-link { font-size: 14px; }
-.choco-top-link .material-symbols-outlined { font-size: 20px; }
-.choco-cart { font-size: 14px; height: 40px; }
-.choco-cart-count { font-size: 12px; min-width: 21px; height: 21px; }
-.choco-catrow-pill { font-size: 14px; }
-
-/* Franja de beneficios y bloque rosado */
-.choco-trust-title { font-size: 15px; }
-.choco-trust-text { font-size: 13px; line-height: 18px; }
-.choco-eyebrow { font-size: 12px; }
-.choco-h2 { font-size: clamp(23px, 3.6vw, 30px); }
-.choco-display { font-size: clamp(29px, 6.2vw, 42px); }
-.choco-banner-badge, .choco-banner-eyebrow { font-size: 12px; }
-.choco-banner-title { font-size: clamp(27px, 3.6vw, 42px); }
-.choco-banner-text { font-size: 16px; line-height: 24px; }
-.choco-pink-text { font-size: 14px; line-height: 21px; }
-.choco-count { font-size: 14px; }
-
-/* Tarjetas y botones */
-.choco-tile-name { font-size: 15px; line-height: 20px; }
-.choco-tile-price { font-size: 19px; }
-.choco-tile-badge { font-size: 11px; }
-.choco-btn { font-size: 15px; }
-.choco-deal-name { font-size: 14px; line-height: 19px; }
-.choco-deal-price { font-size: 16px; }
-.choco-deals-timer { font-size: 13px; }
-.choco-crumb { font-size: 13px; }
-.choco-price-big { font-size: 30px; }
-
-@media (max-width: 699px) {
-    .choco-top-link { font-size: 13px; }
-    .choco-top-link .material-symbols-outlined { font-size: 18px; }
-    .choco-bottomnav a { font-size: 11px; }
-    .choco-banner-title { font-size: 25px; }
-    .choco-banner-text { font-size: 14px; line-height: 21px; }
-}
-
 /* Nombres de dos líneas: todas las tarjetas de una fila quedan a la misma altura. */
-.choco-tile-name { display: block; min-height: 40px; }
+.choco-tile-name { display: block; min-height: 38px; }
 
 /* Franja de beneficios: una sola caja que abraza los dos ítems, con el texto sin desbordarse. */
 .choco-trust { border-radius: 14px; }
 .choco-trust-item { min-width: 0; }
 .choco-trust-title, .choco-trust-text { overflow-wrap: break-word; }
 @media (max-width: 699px) {
-    .choco-trust { grid-template-columns: 1fr; gap: 0; padding: 16px 18px; }
+    .choco-trust { grid-template-columns: 1fr; gap: 0; padding: 18px 18px; }
     .choco-trust-item { align-items: flex-start; }
     .choco-trust-item + .choco-trust-item { border-top: 1px solid var(--ds-hairline); padding-top: 14px; margin-top: 14px; }
+}
+
+/* Ritmo vertical parejo: el mismo aire bajo el encabezado y entre secciones, tarjetas y franjas. */
+.choco-shell { padding-top: 24px; padding-bottom: 24px; }
+.choco-main { margin-top: 0; gap: 36px; }
+.choco-section { gap: 16px; }
+.choco-section-head { gap: 8px; }
+.choco-top { gap: 16px; }
+.choco-top-in { padding-bottom: 16px; }
+.choco-catrow { padding: 0 0 2px; }
+.choco-tile-body { gap: 6px; padding: 10px 10px 12px; }
+.choco-tile-badge { left: 10px; top: 10px; }
+.choco-cta { gap: 10px; padding: 32px 20px; }
+@media (max-width: 699px) {
+    .choco-shell { padding-bottom: 72px; }
+    .choco-main { gap: 36px; }
+    .choco-grid { gap: 14px; }
+    .choco-trust { padding: 18px 16px; }
+}
+@media (min-width: 700px) {
+    .choco-shell { padding-top: 40px; }
+    .choco-main { gap: 56px; }
+    .choco-section { gap: 20px; }
+    .choco-grid { gap: 16px; }
+}
+@media (min-width: 1080px) {
+    .choco-shell { padding: 40px 24px 24px; }
+    .choco-grid { gap: 20px; }
 }
