@@ -697,3 +697,13 @@ html { font-size: 17px; }
 
 /* Nombres de dos líneas: todas las tarjetas de una fila quedan a la misma altura. */
 .choco-tile-name { display: block; min-height: 40px; }
+
+/* Franja de beneficios: una sola caja que abraza los dos ítems, con el texto sin desbordarse. */
+.choco-trust { border-radius: 14px; }
+.choco-trust-item { min-width: 0; }
+.choco-trust-title, .choco-trust-text { overflow-wrap: break-word; }
+@media (max-width: 699px) {
+    .choco-trust { grid-template-columns: 1fr; gap: 0; padding: 16px 18px; }
+    .choco-trust-item { align-items: flex-start; }
+    .choco-trust-item + .choco-trust-item { border-top: 1px solid var(--ds-hairline); padding-top: 14px; margin-top: 14px; }
+}
