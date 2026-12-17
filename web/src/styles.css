@@ -1188,3 +1188,12 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 @media (min-width: 900px) and (max-width: 1099px) {
     .choco-cart-upsell-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* El pie se queda abajo: si la página es corta, el contenido se estira y el pie toca el borde inferior. */
+html, body { min-height: 100%; }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+#root > .choco-shell { flex: 1 0 auto; }
+@media (min-width: 900px) {
+    /* Un respiro entre el contenido y el pie, para que no quede pegado a la última tarjeta. */
+    .choco-foot { margin-top: 40px; }
+}
