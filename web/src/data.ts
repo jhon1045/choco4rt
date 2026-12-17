@@ -14,6 +14,30 @@ import vFresasX3 from './photos/v-fresas-x3.jpg';
 import vRosaX3 from './photos/v-rosa-x3.jpg';
 import vSurtida from './photos/v-surtida.jpg';
 import vBombonUnidad from './photos/v-bombon-unidad.jpg';
+import logoChoco from './photos/logo.jpg';
+
+/** Fotos reales del catálogo: el panel elige una de aquí al crear un producto. */
+export const catalogoFotos: { clave: string; etiqueta: string; url: string }[] = [
+    { clave: 'corazones-bandeja', etiqueta: 'Corazones en bandeja', url: corazones },
+    { clave: 'caja-corazones', etiqueta: 'Caja de corazones', url: cajaCorazones },
+    { clave: 'caja-x10', etiqueta: 'Caja x10', url: cajaX10 },
+    { clave: 'rosa-blanca', etiqueta: 'Rosa de chocolate blanco', url: rosaBlanca },
+    { clave: 'flor-combinada', etiqueta: 'Flor de chocolate combinado', url: florCombinada },
+    { clave: 'fresas', etiqueta: 'Fresas con chocolate', url: fresas },
+    { clave: 'bombon-arequipe', etiqueta: 'Bombón de arequipe', url: bombon },
+    { clave: 'v-caja-x6', etiqueta: 'Caja x6', url: vCajaX6 },
+    { clave: 'v-caja-x20', etiqueta: 'Caja x20', url: vCajaX20 },
+    { clave: 'v-combo-flor', etiqueta: 'Combo caja + flor', url: vComboFlor },
+    { clave: 'v-combo-fresas', etiqueta: 'Combo caja + fresas', url: vComboFresas },
+    { clave: 'v-docena', etiqueta: 'Docena de corazones', url: vDocena },
+    { clave: 'v-fresas-x3', etiqueta: 'Fresas x3', url: vFresasX3 },
+    { clave: 'v-rosa-x3', etiqueta: 'Rosas x3', url: vRosaX3 },
+    { clave: 'v-surtida', etiqueta: 'Caja surtida', url: vSurtida },
+    { clave: 'v-bombon-unidad', etiqueta: 'Bombón unidad', url: vBombonUnidad },
+    { clave: 'logo', etiqueta: 'Logo choco4RT', url: logoChoco },
+];
+
+export const fotoPorClave = (clave?: string | null) => catalogoFotos.find((foto) => foto.clave === clave);
 
 export type Category = 'Corazones' | 'Cajas' | 'Flores' | 'Fresas' | 'Bombones' | 'Combos';
 
@@ -27,6 +51,8 @@ export type Product = {
     details: { label: string; value: string }[];
     stock: number;
     active: boolean;
+    /** Clave de la foto real del catálogo (solo productos creados desde el panel). */
+    photoKey?: string;
     /** Precio anterior real, solo si hay una oferta vigente. */
     previousPrice?: number;
     /** Fecha y hora reales de cierre de la oferta (ISO). */

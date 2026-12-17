@@ -38,6 +38,10 @@ public class Producto {
     @Column(name = "oferta_hasta")
     private Instant ofertaHasta;
 
+    /** Clave de la foto real del catálogo que muestra la tienda (por ejemplo "rosa-blanca"). */
+    @Column(name = "foto")
+    private String foto;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 

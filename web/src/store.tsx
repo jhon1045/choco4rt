@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import {
+    fotoPorClave,
     seedCustomers,
     seedOrders,
     seedPayments,
     seedProducts,
     shippingFor,
+    type Category,
     type Customer,
     type Order,
     type OrderStatus,
@@ -82,7 +84,7 @@ const leerCarrito = (): CartLine[] => {
         if (!Array.isArray(filas)) return [];
         const vistos = new Set<string>();
         return filas
-            .filter((fila) => fila && typeof fila.slug === 'string' && seedProducts.some((producto) => producto.slug === fila.slug))
+            .filter((fila) => fila && typeof fila.slug === 'string')
             .filter((fila) => (vistos.has(fila.slug) ? false : vistos.add(fila.slug)))
             .map((fila) => ({
                 slug: fila.slug,
@@ -110,6 +112,34 @@ const guardar = (clave: string, valor: unknown) => {
     }
 };
 
+type FilaCatalogo = {
+    slug: string;
+    nombre?: string;
+    categoria?: string;
+    precio?: number;
+    stock?: number;
+    activo?: boolean;
+    precioAnterior?: number | null;
+    ofertaHasta?: string | null;
+    foto?: string | null;
+};
+
+/** Producto que solo existe en la base (creado desde el panel): la foto sale de las reales del catálogo. */
+const productoDesdeCatalogo = (fila: FilaCatalogo): Product => ({
+    slug: fila.slug,
+    name: fila.nombre ?? fila.slug,
+    category: (fila.categoria as Category) ?? 'Cajas',
+    price: typeof fila.precio === 'number' ? fila.precio : 0,
+    photo: fotoPorClave(fila.foto)?.url ?? fotoPorClave('logo')!.url,
+    photoKey: fila.foto ?? undefined,
+    description: 'Hecho a mano en Sabaneta, Antioquia.',
+    details: [],
+    stock: typeof fila.stock === 'number' ? fila.stock : 0,
+    active: fila.activo !== false,
+    previousPrice: fila.precioAnterior ?? undefined,
+    offerEndsAt: fila.ofertaHasta ?? undefined,
+});
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
     const [products, setProducts] = useState<Product[]>(seedProducts);
     const [orders, setOrders] = useState<Order[]>(seedOrders);
@@ -127,10 +157,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         let cancelado = false;
         fetch(`${api.baseUrl}/api/productos`)
             .then((response) => (response.ok ? response.json() : []))
-            .then((rows: { slug: string; precio?: number; stock?: number; activo?: boolean; precioAnterior?: number | null; ofertaHasta?: string | null }[]) => {
+            .then((rows: FilaCatalogo[]) => {
                 if (cancelado || !Array.isArray(rows) || !rows.length) return;
-                setProducts((actuales) => actuales
-                    .map((producto) => {
+                setProducts(() => {
+                    const base = seedProducts.map((producto) => {
                         const fila = rows.find((row) => row.slug === producto.slug);
                         if (!fila) return producto;
                         return {
@@ -141,8 +171,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                             previousPrice: fila.precioAnterior ?? undefined,
                             offerEndsAt: fila.ofertaHasta ?? undefined,
                         };
-                    })
-                    .filter((producto) => producto.active));
+                    });
+                    /* Un producto creado desde el panel vive solo en la base: se suma al catálogo. */
+                    const nuevos = rows
+                        .filter((fila) => !seedProducts.some((producto) => producto.slug === fila.slug))
+                        .map((fila) => productoDesdeCatalogo(fila));
+                    return [...base, ...nuevos].filter((producto) => producto.active);
+                });
             })
             .catch(() => undefined);
         return () => { cancelado = true; };

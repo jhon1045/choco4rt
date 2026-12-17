@@ -104,6 +104,19 @@ export const cambiarEstado = (numero: string, estado: string) =>
         body: JSON.stringify({ estado }),
     });
 
+export type NuevoProducto = {
+    slug: string;
+    nombre: string;
+    categoria: string;
+    precio: number;
+    stock: number;
+    activo: boolean;
+    foto?: string;
+};
+
+export const crearProducto = (producto: NuevoProducto) =>
+    call<AdminProducto>('/api/admin/productos', { method: 'POST', body: JSON.stringify(producto) });
+
 export type AdminProducto = {
     slug: string;
     nombre: string;
@@ -113,6 +126,7 @@ export type AdminProducto = {
     activo: boolean;
     precioAnterior?: number | null;
     ofertaHasta?: string | null;
+    foto?: string | null;
 };
 
 export type AdminCliente = {

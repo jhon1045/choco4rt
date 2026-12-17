@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { money } from '../data';
+import { catalogoFotos, categories, money } from '../data';
 import { StatusPill } from '../ui';
 import { AdminLayout } from './admin';
 import {
     adminLogin,
     adminToken,
     cambiarEstado,
+    crearProducto,
     getClientes,
     getFacturas,
     getIntegraciones,
@@ -112,6 +113,116 @@ function Aviso({ loading, error, vacio }: { loading: boolean; error: string; vac
     return null;
 }
 
+/** Formulario real para crear un producto: se guarda en la base y sale en la tienda. */
+function NuevoProductoModal({ onClose, onCreado }: { onClose: () => void; onCreado: () => void }) {
+    const [nombre, setNombre] = React.useState('');
+    const [categoria, setCategoria] = React.useState<string>(categories[0]);
+    const [precio, setPrecio] = React.useState('');
+    const [stock, setStock] = React.useState('10');
+    const [foto, setFoto] = React.useState(catalogoFotos[0].clave);
+    const [activo, setActivo] = React.useState(true);
+    const [error, setError] = React.useState('');
+    const [busy, setBusy] = React.useState(false);
+    const [creado, setCreado] = React.useState('');
+
+    const slugDe = (texto: string) => texto
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+    const guardar = async (event: React.FormEvent) => {
+        event.preventDefault();
+        setError('');
+        const precioNum = Number(precio.replace(/[^0-9]/g, ''));
+        const stockNum = Number(stock.replace(/[^0-9]/g, ''));
+        if (nombre.trim().length < 3) {
+            setError('Escribe el nombre del producto.');
+            return;
+        }
+        if (!precioNum) {
+            setError('El precio tiene que ser mayor que cero.');
+            return;
+        }
+        const slug = slugDe(nombre);
+        if (!slug) {
+            setError('El nombre necesita al menos una letra o un número.');
+            return;
+        }
+        setBusy(true);
+        try {
+            await crearProducto({ slug, nombre: nombre.trim(), categoria, precio: precioNum, stock: stockNum, activo, foto });
+            setCreado(slug);
+            onCreado();
+        } catch (problem) {
+            setError(problem instanceof Error ? problem.message : 'No se pudo crear el producto');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return <div className="adm-modal" role="dialog" aria-modal="true" aria-label="Nuevo producto">
+        <div className="adm-modal-card">
+            <div className="adm-modal-head">
+                <h2 className="adm-card-title">Nuevo producto</h2>
+                <button type="button" className="adm-modal-close" aria-label="Cerrar" onClick={onClose}>
+                    <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            {creado ? <div className="adm-modal-done">
+                <p className="adm-done-title">Producto creado y guardado en la base de datos.</p>
+                <p className="adm-note">Ya aparece en el catálogo de la tienda con el precio y el stock que pusiste.</p>
+                <div className="adm-modal-actions">
+                    <a className="adm-action" href="/tienda">Ver en la tienda</a>
+                    <button type="button" className="adm-ghost" onClick={onClose}>Cerrar</button>
+                </div>
+            </div> : <form className="adm-form" onSubmit={guardar}>
+                <label className="adm-field">
+                    <span>Nombre del producto</span>
+                    <input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Caja Corazones x12" required />
+                </label>
+                <div className="adm-form-row">
+                    <label className="adm-field">
+                        <span>Categoría</span>
+                        <select value={categoria} onChange={(event) => setCategoria(event.target.value)}>
+                            {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                        </select>
+                    </label>
+                    <label className="adm-field">
+                        <span>Precio</span>
+                        <input value={precio} onChange={(event) => setPrecio(event.target.value)} inputMode="numeric" placeholder="45000" required />
+                    </label>
+                    <label className="adm-field">
+                        <span>Stock</span>
+                        <input value={stock} onChange={(event) => setStock(event.target.value)} inputMode="numeric" placeholder="10" required />
+                    </label>
+                </div>
+                <label className="adm-field">
+                    <span>Foto (una de las fotos reales del catálogo)</span>
+                    <select value={foto} onChange={(event) => setFoto(event.target.value)}>
+                        {catalogoFotos.map((item) => <option key={item.clave} value={item.clave}>{item.etiqueta}</option>)}
+                    </select>
+                </label>
+                <div className="adm-foto-preview">
+                    <img src={catalogoFotos.find((item) => item.clave === foto)?.url} alt="" />
+                    <span className="adm-note">La foto se puede cambiar después desde el catálogo del código; aquí solo se elige una de las reales.</span>
+                </div>
+                <label className="adm-check">
+                    <input type="checkbox" checked={activo} onChange={(event) => setActivo(event.target.checked)} />
+                    <span>Mostrar en la tienda</span>
+                </label>
+                {error ? <p className="adm-login-error">{error}</p> : null}
+                <div className="adm-modal-actions">
+                    <button type="submit" className="adm-action" disabled={busy}>{busy ? 'Guardando…' : 'Crear producto'}</button>
+                    <button type="button" className="adm-ghost" onClick={onClose}>Cancelar</button>
+                </div>
+            </form>}
+        </div>
+    </div>;
+}
+
 const mismoDia = (iso: string, ref: Date) => {
     const dia = new Date(iso);
     if (Number.isNaN(dia.getTime())) return false;
@@ -155,6 +266,7 @@ export function AdminHomeLive() {
     const bajos = catalogo.filter((producto) => producto.stock <= 5);
     const recientes = lista.slice(0, 5);
     const inventario = [...catalogo].sort((a, b) => a.stock - b.stock).slice(0, 5);
+    const [nuevo, setNuevo] = React.useState(false);
     const cargando = pedidos.loading || productos.loading;
     const error = pedidos.error || productos.error;
     const diferencia = deHoy.length - deAyer.length;
@@ -166,18 +278,13 @@ export function AdminHomeLive() {
         ? bajos.slice(0, 2).map((producto) => producto.nombre).join(' y ')
         : 'todo con stock suficiente';
 
-    const recargar = () => {
-        pedidos.reload();
-        productos.reload();
-    };
-
     return <AdminLayout
         active="resumen"
         title="Gestión de pedidos e inventario"
         subtitle={`Resumen operativo del taller en Sabaneta · ${hoyTexto}`}
-        action={<button type="button" className="adm-action" onClick={recargar} disabled={cargando}>
-            <span className="material-symbols-outlined" aria-hidden="true">refresh</span>
-            <span className="adm-action-text">Actualizar</span>
+        action={<button type="button" className="adm-action is-nuevo" onClick={() => setNuevo(true)}>
+            <span className="material-symbols-outlined" aria-hidden="true">add</span>
+            <span>Nuevo producto</span>
         </button>}
     >
         {cargando ? <p className="adm-note">Cargando desde la base de datos…</p> : null}
@@ -241,6 +348,8 @@ export function AdminHomeLive() {
                 })}
             </div> : <p className="adm-empty">Todavía no hay productos en la base de datos.</p>}
         </section>
+
+        {nuevo ? <NuevoProductoModal onClose={() => setNuevo(false)} onCreado={() => productos.reload()} /> : null}
     </AdminLayout>;
 }
 

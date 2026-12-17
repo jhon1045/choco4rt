@@ -115,7 +115,8 @@ public class AdminController {
                                        @jakarta.validation.constraints.NotBlank String categoria,
                                        @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer precio,
                                        @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer stock,
-                                       Boolean activo) {}
+                                       Boolean activo,
+                                       String foto) {}
 
     @PostMapping("/productos")
     @Transactional
@@ -130,6 +131,7 @@ public class AdminController {
                 .precio(request.precio())
                 .stock(request.stock())
                 .activo(request.activo() == null || request.activo())
+                .foto(request.foto())
                 .build());
     }
 
