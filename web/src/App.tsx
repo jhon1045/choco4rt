@@ -1,7 +1,7 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './store';
-import { SiteFooter, SiteHeader } from './ui';
+import { MobileBottomNav, SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
 import { AdminData } from './pages/admin';
@@ -34,6 +34,7 @@ export function App() {
                     </Routes>
                 </main>
                 <SiteFooter />
+                <MobileBottomNav />
             </div>
         </StoreProvider>
     );
