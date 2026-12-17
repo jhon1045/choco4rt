@@ -980,3 +980,52 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 @media (min-width: 900px) {
     .choco-foot { padding: 28px 24px 32px; }
 }
+
+/* ---------- Áreas táctiles: todo lo que se toca mide al menos 44px de alto ----------
+   Donde el dibujo debía quedar igual (iconos y selectores chicos), el área se amplía
+   con un ::after invisible encima, así el elemento se ve como antes pero se puede tocar. */
+.choco-search { height: 44px; }
+.choco-search input { height: 100%; }
+.choco-search button { position: relative; }
+.choco-search button::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 44px; height: 44px; transform: translate(-50%, -50%);
+}
+
+.choco-brand { min-height: 44px; }
+.choco-cart { height: 44px; }
+.choco-top-link { min-height: 44px; }
+.choco-catrow-pill { height: 44px; }
+.choco-chip { height: 44px; }
+.choco-btn.is-small { height: 44px; }
+.choco-tile-name { min-height: 44px; }
+.choco-cart-back { min-height: 44px; }
+.choco-bottomnav a { min-height: 44px; justify-content: center; }
+
+/* Icono de cerrar del modal: el círculo sigue de 34px, el toque llega a 44. */
+.choco-modal-close { position: relative; }
+.choco-modal-close::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 44px; height: 44px; transform: translate(-50%, -50%);
+}
+
+/* Selector de cantidad del modal: 44 de alto como el resto. */
+.choco-modal .choco-qty button { height: 44px; }
+
+/* Carrito: borrar y cantidad se tocan con 44px de alto sin cambiar el dibujo de la línea. */
+.choco-cart-line-del { position: relative; }
+.choco-cart-line-del::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 44px; height: 44px; transform: translate(-50%, -50%);
+}
+.choco-cart-line .choco-qty button { position: relative; }
+.choco-cart-line .choco-qty button::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 34px; height: 44px; transform: translate(-50%, -50%);
+}
+
+/* Enlace del pie: el texto mide 18px, el área de toque 44 sin mover la línea. */
+.choco-foot-line a { display: inline-block; padding: 13px 0; margin: -13px 0; }
+
+/* Botón "+ Agregar" del bloque de complementos del carrito: 44 de alto. */
+.choco-cart-upsell-add { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
