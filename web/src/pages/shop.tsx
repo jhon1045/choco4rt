@@ -35,33 +35,14 @@ export function ProductTile({ product }: { product: Product }) {
     </article>;
 }
 
-// La cantidad que se muestra en la página principal completa filas exactas según las columnas de la grilla.
-const LIMITE_POR_COLUMNAS: Record<number, number> = { 2: 6, 3: 9, 4: 8 };
-
-function useColumnasGrilla() {
-    const leer = () => {
-        if (typeof window === 'undefined') return 4;
-        const w = window.innerWidth;
-        if (w >= 768) return 4;
-        if (w >= 640) return 3;
-        return 2;
-    };
-    const [columnas, setColumnas] = React.useState(leer);
-    React.useEffect(() => {
-        const alRedimensionar = () => setColumnas(leer());
-        window.addEventListener('resize', alRedimensionar);
-        return () => window.removeEventListener('resize', alRedimensionar);
-    }, []);
-    return columnas;
-}
+// La portada muestra 12 productos: 3 filas de 4 en escritorio y 6 filas de 2 en móvil.
+const PRODUCTOS_EN_PORTADA = 12;
 
 export function Home() {
     const { products } = useStore();
-    const columnas = useColumnasGrilla();
-    const limite = LIMITE_POR_COLUMNAS[columnas] ?? 8;
     const destacados = products.filter((product) => product.featured);
     const orden = [...destacados, ...products.filter((product) => !product.featured)];
-    const catalogo = orden.slice(0, limite);
+    const catalogo = orden.slice(0, PRODUCTOS_EN_PORTADA);
     return <>
         <HeroBanner />
 

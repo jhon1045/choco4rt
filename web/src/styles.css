@@ -899,8 +899,8 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 /* Grilla de productos: todas las tarjetas del mismo tamaño, sin estirar. Las columnas cambian por ancho. */
 .choco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 14px; }
 .choco-tile { min-width: 0; }
-@media (min-width: 640px) {
-    .choco-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 767px) {
+    .choco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
 @media (min-width: 768px) {
     .choco-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
