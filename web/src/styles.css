@@ -478,7 +478,7 @@
 .choco-pink-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; max-width: 560px; width: 100%; }
 .choco-pink-copy .choco-h2 { margin: 0; }
 .choco-pink-text { margin: 0; font-size: 13px; line-height: 20px; color: var(--ds-ink-2); }
-.choco-pink-btn { margin-top: 8px; width: auto; }
+.choco-pink-btn { margin-top: 8px; width: auto; gap: 8px; }
 .choco-pink-btn .material-symbols-outlined { font-size: 19px; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
 .choco-pink-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
 .choco-mini { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid var(--ds-hairline); border-radius: 8px; padding: 8px; text-decoration: none; color: var(--ds-ink); font-size: 12px; line-height: 16px; }
