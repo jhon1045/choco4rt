@@ -124,26 +124,6 @@ export function CartPage() {
                     })}
                 </section>
 
-                {sugeridos.length ? <section className={'choco-cart-upsell' + (falta > 0 ? '' : ' is-free')}>
-                    <span className="choco-cart-upsell-eyebrow">Completa y gana envío gratis</span>
-                    <div className="choco-cart-upsell-head">
-                        <span className="choco-cart-upsell-title">
-                            <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
-                            <h2>{falta > 0 ? 'Completa tu regalo y desbloquea envío gratis' : 'Completa tu regalo'}</h2>
-                        </span>
-                        <span className="choco-cart-upsell-goal">{falta > 0 ? 'Faltan ' + money(falta) : 'Envío gratis desbloqueado'}</span>
-                    </div>
-                    <div className="choco-cart-upsell-grid">
-                        {sugeridos.map((product) => <div className="choco-cart-upsell-item" key={product.slug}>
-                            <img src={product.photo} alt={product.name} />
-                            <div className="choco-cart-upsell-copy">
-                                <span className="choco-cart-upsell-name">{product.name}</span>
-                                <span className="choco-cart-upsell-price">{money(product.price)}</span>
-                            </div>
-                            <button type="button" className="choco-cart-upsell-add" onClick={() => addToCart(product.slug)}>+ Agregar</button>
-                        </div>)}
-                    </div>
-                </section> : null}
             </div>
 
             <aside className="choco-cart-summary">
@@ -195,6 +175,26 @@ export function CartPage() {
                     </div>
                 </div>
             </aside>
+            {sugeridos.length ? <section className={'choco-cart-upsell' + (falta > 0 ? '' : ' is-free')}>
+                <span className="choco-cart-upsell-eyebrow">Completa y gana envío gratis</span>
+                <div className="choco-cart-upsell-head">
+                    <span className="choco-cart-upsell-title">
+                        <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
+                        <h2>{falta > 0 ? 'Completa tu regalo y desbloquea envío gratis' : 'Completa tu regalo'}</h2>
+                    </span>
+                    <span className="choco-cart-upsell-goal">{falta > 0 ? 'Faltan ' + money(falta) : 'Envío gratis desbloqueado'}</span>
+                </div>
+                <div className="choco-cart-upsell-grid">
+                    {sugeridos.map((product) => <div className="choco-cart-upsell-item" key={product.slug}>
+                        <img src={product.photo} alt={product.name} />
+                        <div className="choco-cart-upsell-copy">
+                            <span className="choco-cart-upsell-name">{product.name}</span>
+                            <span className="choco-cart-upsell-price">{money(product.price)}</span>
+                        </div>
+                        <button type="button" className="choco-cart-upsell-add" onClick={() => addToCart(product.slug)}>+ Agregar</button>
+                    </div>)}
+                </div>
+            </section> : null}
         </div>
 
         <div className="choco-cart-bar">

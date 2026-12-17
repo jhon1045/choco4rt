@@ -1184,28 +1184,53 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-title { white-space: normal; }
 }
 
-/* Con el resumen al lado la lista queda más angosta: las dos tarjetas siguen en fila y el botón baja a su propia línea
+/* La franja de ofertas se estira a todo el ancho de la página, con margen a los lados y más altura
    para que el nombre y el precio se lean completos. */
-@media (min-width: 900px) and (max-width: 1199px) {
-    .choco-cart-upsell { padding: 14px; gap: 12px; }
-    .choco-cart-upsell-grid { gap: 12px; }
+@media (min-width: 900px) {
+    .choco-cart-page > .choco-cart-upsell {
+        grid-column: 1 / -1;
+        padding: 24px 28px 28px;
+        gap: 18px;
+        border-radius: 18px;
+    }
+    .choco-cart-upsell-title h2 { font-size: 21px; }
+    .choco-cart-upsell-goal { font-size: 13px; }
+    .choco-cart-upsell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .choco-cart-upsell-item,
     .choco-cart-upsell-item + .choco-cart-upsell-item {
         display: grid;
-        grid-template-columns: 56px minmax(0, 1fr);
-        grid-template-areas: "foto texto" "boton boton";
-        align-items: center;
-        column-gap: 10px;
-        row-gap: 10px;
-        padding: 10px;
+        grid-template-columns: 96px minmax(0, 1fr);
+        grid-template-areas: "foto texto" "foto boton";
+        align-content: center;
+        align-items: start;
+        column-gap: 18px;
+        row-gap: 12px;
+        min-height: 150px;
+        padding: 20px;
+        border-radius: 14px;
     }
-    .choco-cart-upsell-item img { width: 56px; height: 56px; grid-area: foto; }
-    .choco-cart-upsell-copy { grid-area: texto; gap: 4px; }
-    .choco-cart-upsell-name { font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
-    .choco-cart-upsell-price { font-size: 13px; }
-    .choco-cart-upsell-add { grid-area: boton; justify-self: start; min-height: 36px; font-size: 11px; padding: 8px 14px; }
-    .choco-cart-upsell-title h2 { font-size: 16px; }
-    .choco-cart-upsell-goal { font-size: 10.5px; }
+    .choco-cart-upsell-item img { width: 96px; height: 96px; border-radius: 12px; grid-area: foto; }
+    .choco-cart-upsell-copy { grid-area: texto; gap: 6px; }
+    .choco-cart-upsell-name { font-size: 17px; line-height: 24px; overflow-wrap: break-word; }
+    .choco-cart-upsell-price { font-size: 16px; }
+    .choco-cart-upsell-add { grid-area: boton; justify-self: start; min-height: 46px; padding: 0 24px; font-size: 13px; }
+}
+@media (min-width: 1200px) {
+    .choco-cart-upsell-item,
+    .choco-cart-upsell-item + .choco-cart-upsell-item {
+        grid-template-columns: 104px minmax(0, 1fr) auto;
+        grid-template-areas: "foto texto boton";
+        align-items: center;
+        min-height: 144px;
+    }
+    .choco-cart-upsell-item img { width: 104px; height: 104px; }
+    .choco-cart-upsell-add { justify-self: end; }
+}
+
+/* En el celular la franja sigue igual y en el mismo lugar: después de la lista y antes del resumen. */
+@media (max-width: 899px) {
+    .choco-cart-page > .choco-cart-upsell { order: 1; }
+    .choco-cart-page > .choco-cart-summary { order: 2; }
 }
 
 /* El pie cierra la página: si el contenido es corto, se estira el contenido y el pie queda al final de la pantalla. */
