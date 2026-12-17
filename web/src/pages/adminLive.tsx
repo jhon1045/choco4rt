@@ -252,7 +252,8 @@ export function AdminHomeLive() {
         () => [...(pedidos.data ?? [])].sort((a, b) => (b.creadoEn ?? '').localeCompare(a.creadoEn ?? '')),
         [pedidos.data],
     );
-    const catalogo = productos.data ?? [];
+    /* Solo los productos publicados: los apagados no se venden ni cuentan como stock bajo. */
+    const catalogo = (productos.data ?? []).filter((producto) => producto.activo);
     const hoy = new Date();
     const ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1);
     const deHoy = lista.filter((pedido) => mismoDia(pedido.creadoEn, hoy));
