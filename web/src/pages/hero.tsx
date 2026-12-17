@@ -75,7 +75,7 @@ export function DealsStrip({ products }: { products: Product[] }) {
                 <h2 className="choco-h2">Ofertas Relámpago</h2>
                 <span className="choco-deals-timer">Termina en <b>{restante(cierre, ahora)}</b></span>
             </div>
-            <Link to="/tienda" className="choco-link">Ver todo</Link>
+            <Link to="/tienda" className="choco-link choco-deals-more">Ver todo <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span></Link>
         </div>
         <div className="choco-deals-grid">
             {ofertas.slice(0, 5).map((product) => {

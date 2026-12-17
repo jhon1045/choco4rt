@@ -27,6 +27,7 @@ export function ProductTile({ product }: { product: Product }) {
                     setTimeout(() => setAdded(false), 1600);
                 }}
             >
+                <span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
                 {added ? 'Agregado' : 'Agregar'}
             </button>
         </div>
@@ -146,7 +147,7 @@ export function ProductPage() {
                             setAdded(true);
                         }}
                     >
-                        {product.stock === 0 ? 'Agotado' : added ? 'Agregado al carrito' : `Agregar ${qty} al carrito`}
+                        {product.stock === 0 ? 'Agotado' : added ? 'Agregado al carrito' : <><span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>Agregar {qty} al carrito</>}
                     </button>
                 </div>
                 {added ? <p className="choco-note"><Link to="/carrito" className="choco-link">Ir al carrito y pagar</Link></p> : null}

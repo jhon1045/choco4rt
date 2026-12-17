@@ -506,3 +506,13 @@
 .choco-offer-off { color: var(--ds-ink-3); margin-left: 4px; }
 .choco-offer-field { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-ink-3); }
 .choco-offer-field .choco-input.is-inline { width: 150px; }
+
+/* Iconos: Material Symbols Outlined, contorno por defecto y relleno solo en lo destacado. */
+.material-symbols-outlined { font-display: block; overflow: hidden; width: 1em; height: 1em; text-align: center; }
+.choco-btn .material-symbols-outlined { font-size: 18px; margin-right: 6px; }
+.choco-qty .material-symbols-outlined { font-size: 18px; }
+.choco-tile-body .choco-btn .material-symbols-outlined { margin-right: 5px; }
+.choco-deals-more { display: inline-flex; align-items: center; gap: 2px; }
+.choco-deals-more .material-symbols-outlined { font-size: 16px; }
+.choco-bottomnav .material-symbols-outlined { font-size: 21px; }
+.choco-catrow-pill .material-symbols-outlined { font-size: 17px; margin-right: 4px; }
