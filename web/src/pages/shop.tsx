@@ -34,10 +34,9 @@ export function ProductTile({ product }: { product: Product }) {
 }
 
 export function Home() {
-    const { products, selectProduct } = useStore();
+    const { products } = useStore();
     const destacados = products.filter((product) => product.featured);
     const catalogo = (destacados.length ? destacados : products).slice(0, 10);
-    const mini = [products.find((product) => product.slug === 'caja-corazones-x10'), products.find((product) => product.slug === 'rosa-de-chocolate-blanco')].filter(Boolean) as typeof products;
     return <>
         <HeroBanner />
 
@@ -65,17 +64,11 @@ export function Home() {
             <div className="choco-pink-copy">
                 <p className="choco-eyebrow">Cajas personalizadas en 24 horas</p>
                 <h2 className="choco-h2">Arma una caja con tu mensaje y color de lazo</h2>
-                <p className="choco-body">Escoge entre 10 o 20 chocolates artesanales, elige el color del lazo y dinos qué escribir a mano en la tarjeta. Ideal para cumpleaños, amor y amistad o fechas de empresa.</p>
-                <a className="choco-btn is-primary" href={WHATSAPP} target="_blank" rel="noreferrer">
+                <p className="choco-pink-text">10 o 20 chocolates, lazo a elección y tarjeta escrita a mano.</p>
+                <a className="choco-btn is-primary choco-pink-btn" href={WHATSAPP} target="_blank" rel="noreferrer">
                     <span className="material-symbols-outlined" aria-hidden="true">chat</span>
                     Pedir mi caja por WhatsApp
                 </a>
-            </div>
-            <div className="choco-pink-cards">
-                {mini.map((product) => <Link key={product.slug} to="/producto" className="choco-mini" onClick={() => selectProduct(product.slug)}>
-                    <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
-                    <span>{product.name}</span>
-                </Link>)}
             </div>
         </section>
 

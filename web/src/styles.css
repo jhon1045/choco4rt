@@ -474,17 +474,22 @@
 .choco-deal-price s { color: var(--ds-ink-3); font-weight: 400; font-size: 12px; margin-left: 6px; }
 
 /* Bloque rosado de cajas personalizadas. */
-.choco-pink { display: grid; grid-template-columns: 1fr; gap: 18px; background: var(--ds-accent-soft); border: 1px solid var(--ds-hairline); border-radius: 12px; padding: 22px; }
-.choco-pink-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.choco-pink { display: flex; justify-content: center; background: var(--ds-accent-soft); border: 1px solid var(--ds-hairline); border-radius: 12px; padding: 30px 20px; }
+.choco-pink-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; max-width: 560px; width: 100%; }
+.choco-pink-copy .choco-h2 { margin: 0; }
+.choco-pink-text { margin: 0; font-size: 13px; line-height: 20px; color: var(--ds-ink-2); }
+.choco-pink-btn { margin-top: 8px; width: auto; }
+.choco-pink-btn .material-symbols-outlined { font-size: 19px; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
 .choco-pink-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
 .choco-mini { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid var(--ds-hairline); border-radius: 8px; padding: 8px; text-decoration: none; color: var(--ds-ink); font-size: 12px; line-height: 16px; }
 .choco-mini img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; }
 
 @media (min-width: 700px) {
     .choco-deals-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .choco-pink { grid-template-columns: 1.4fr 1fr; gap: 28px; padding: 26px; align-items: center; }
+    .choco-pink { padding: 34px 24px; }
 }
 @media (max-width: 699px) {
+    .choco-pink-btn { width: 100%; }
     .choco-announce { justify-content: center; text-align: center; }
     .choco-announce span:nth-child(2) { display: none; }
     .choco-search { order: 3; flex-basis: 100%; }
