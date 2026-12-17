@@ -35,14 +35,25 @@ export function ProductTile({ product }: { product: Product }) {
     </article>;
 }
 
-// La portada muestra 12 productos: 3 filas de 4 en escritorio y 6 filas de 2 en móvil.
-const PRODUCTOS_EN_PORTADA = 12;
+// La portada muestra 3 filas llenas: 5 columnas en escritorio (15 productos) y 2 en móvil (6 productos).
+function useColumnasGrilla() {
+    const leer = () => (typeof window !== 'undefined' && window.innerWidth < 768 ? 2 : 5);
+    const [columnas, setColumnas] = React.useState(leer);
+    React.useEffect(() => {
+        const alRedimensionar = () => setColumnas(leer());
+        window.addEventListener('resize', alRedimensionar);
+        return () => window.removeEventListener('resize', alRedimensionar);
+    }, []);
+    return columnas;
+}
 
 export function Home() {
     const { products } = useStore();
+    const columnas = useColumnasGrilla();
+    const enPortada = columnas === 2 ? 6 : 15;
     const destacados = products.filter((product) => product.featured);
     const orden = [...destacados, ...products.filter((product) => !product.featured)];
-    const catalogo = orden.slice(0, PRODUCTOS_EN_PORTADA);
+    const catalogo = orden.slice(0, enPortada);
     return <>
         <HeroBanner />
 
