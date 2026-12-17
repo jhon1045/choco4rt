@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
-import hero from '../photos/caja-corazones.jpg';
+import { BenefitsStrip, HeroCarousel } from './hero';
 import cajaX10 from '../photos/caja-x10.jpg';
 import flor from '../photos/flor-combinada.jpg';
 import logo from '../photos/logo.jpg';
@@ -15,7 +15,7 @@ export function ProductTile({ product }: { product: Product }) {
     const [added, setAdded] = React.useState(false);
     return <article className="choco-tile">
         <Link to="/producto" className="choco-tile-photo" onClick={() => selectProduct(product.slug)} aria-label={product.name}>
-            <img src={product.photo} alt={product.name} />
+            <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
             {product.badge ? <span className="choco-tile-badge">{product.badge}</span> : null}
         </Link>
         <div className="choco-tile-body">
@@ -40,26 +40,21 @@ export function Home() {
     const { products } = useStore();
     const featured = products.filter((product) => product.featured).slice(0, 4);
     return <>
+        <HeroCarousel />
+
         <section className="choco-hero">
             <div className="choco-hero-copy">
-                <p className="choco-eyebrow">Hecho a mano en Sabaneta, Antioquia</p>
+                <p className="choco-eyebrow">choco4RT, arte y chocolate</p>
                 <h1 className="choco-display">Transformamos tus sentimientos en chocolate.</h1>
                 <p className="choco-lede">Corazones, rosas, fresas y cajas armadas a tu gusto. Escoges el detalle, lo pagas en línea y lo recibes en tu puerta.</p>
                 <div className="choco-actions">
                     <Link to="/tienda" className="choco-btn is-primary">Ver la tienda</Link>
                     <a className="choco-btn" href={WHATSAPP} target="_blank" rel="noreferrer">Armar mi caja</a>
                 </div>
-                <ul className="choco-hero-facts">
-                    <li>Pedidos hoy para entrega mañana</li>
-                    <li>Envío gratis desde {money(120000)}</li>
-                    <li>Recogida sin costo en Sabaneta</li>
-                </ul>
-            </div>
-            <div className="choco-hero-photo">
-                <img src={hero} alt="Caja de corazones de chocolate con baño blanco" />
-                <p className="choco-hero-caption">Caja Corazones x10 · {money(45000)}</p>
             </div>
         </section>
+
+        <BenefitsStrip />
 
         <section className="choco-section">
             <div className="choco-section-head">
@@ -76,8 +71,8 @@ export function Home() {
 
         <section className="choco-band" id="cajas">
             <div className="choco-band-photos">
-                <img src={cajaX10} alt="Caja de chocolates personalizada" />
-                <img src={flor} alt="Flor de chocolate combinado" />
+                <img src={cajaX10} alt="Caja de chocolates personalizada" loading="lazy" decoding="async" />
+                <img src={flor} alt="Flor de chocolate combinado" loading="lazy" decoding="async" />
             </div>
             <div className="choco-band-copy">
                 <p className="choco-eyebrow">Cajas personalizadas</p>
@@ -115,7 +110,7 @@ export function Home() {
         </section>
 
         <section className="choco-about" id="nosotros">
-            <img src={logo} alt="Logo de choco4RT" className="choco-about-mark" />
+            <img src={logo} alt="Logo de choco4RT" className="choco-about-mark" loading="lazy" decoding="async" />
             <div>
                 <h2 className="choco-h2">Un taller de chocolate en Sabaneta</h2>
                 <p className="choco-body">Hacemos corazones, flores, fresas y bombones a mano, uno por uno. Cada caja sale del taller con el nombre de quien la recibe y el mensaje que quieres dejar.</p>
@@ -165,7 +160,7 @@ export function ProductPage() {
         <p className="choco-crumb"><Link to="/tienda">Tienda</Link> / {product.category}</p>
         <div className="choco-product">
             <div className="choco-product-photo">
-                <img src={product.photo} alt={product.name} />
+                <img src={product.photo} alt={product.name} loading="lazy" decoding="async" />
             </div>
             <div className="choco-product-copy">
                 {product.badge ? <span className="choco-tile-badge is-inline">{product.badge}</span> : null}
