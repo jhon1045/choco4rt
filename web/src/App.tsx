@@ -4,8 +4,8 @@ import { StoreProvider } from './store';
 import { SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
-import { AdminCustomers, AdminData, AdminIntegrations, AdminProducts } from './pages/admin';
-import { AdminGate, AdminHomeLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive } from './pages/adminLive';
+import { AdminData } from './pages/admin';
+import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive, AdminProductsLive } from './pages/adminLive';
 
 export function App() {
     return (
@@ -23,12 +23,12 @@ export function App() {
                         <Route path="/admin" element={<AdminGate />}>
                             <Route index element={<AdminHomeLive />} />
                             <Route path="pedidos" element={<AdminOrdersLive />} />
-                            <Route path="productos" element={<AdminProducts />} />
-                            <Route path="clientes" element={<AdminCustomers />} />
+                            <Route path="productos" element={<AdminProductsLive />} />
+                            <Route path="clientes" element={<AdminCustomersLive />} />
                             <Route path="facturas" element={<AdminInvoicesLive />} />
                             <Route path="pagos" element={<AdminPaymentsLive />} />
                             <Route path="datos" element={<AdminData />} />
-                            <Route path="integraciones" element={<AdminIntegrations />} />
+                            <Route path="integraciones" element={<AdminIntegrationsLive />} />
                         </Route>
                         <Route path="*" element={<Home />} />
                     </Routes>

@@ -103,3 +103,43 @@ export const cambiarEstado = (numero: string, estado: string) =>
         method: 'PATCH',
         body: JSON.stringify({ estado }),
     });
+
+export type AdminProducto = {
+    slug: string;
+    nombre: string;
+    categoria: string;
+    precio: number;
+    stock: number;
+    activo: boolean;
+};
+
+export type AdminCliente = {
+    nombre: string;
+    telefono: string;
+    email: string | null;
+    ciudad: string | null;
+    creadoEn: string;
+    pedidos: number;
+    totalComprado: number;
+};
+
+export type AdminIntegracion = {
+    proveedor: string;
+    llavesReales: boolean;
+    pagos: number;
+    aprobados: number;
+    pendientes: number;
+    rechazados: number;
+    montoAprobado: number;
+    ultimoPagoEn: string | null;
+};
+
+export const getProductos = () => call<AdminProducto[]>('/api/admin/productos');
+export const getClientes = () => call<AdminCliente[]>('/api/admin/clientes');
+export const getIntegraciones = () => call<AdminIntegracion>('/api/admin/integraciones');
+
+export const guardarProducto = (slug: string, cambios: { precio: number; stock: number; activo: boolean }) =>
+    call<AdminProducto>(`/api/admin/productos/${encodeURIComponent(slug)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(cambios),
+    });

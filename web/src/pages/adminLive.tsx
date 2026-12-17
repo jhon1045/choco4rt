@@ -7,13 +7,20 @@ import {
     adminLogin,
     adminToken,
     cambiarEstado,
+    getClientes,
     getFacturas,
+    getIntegraciones,
     getPagos,
     getPedidos,
+    getProductos,
     getResumen,
+    guardarProducto,
+    type AdminCliente,
     type AdminFactura,
+    type AdminIntegracion,
     type AdminPago,
     type AdminPedido,
+    type AdminProducto,
     type AdminResumen,
 } from '../adminApi';
 
@@ -247,5 +254,132 @@ export function AdminPaymentsLive() {
                 <span data-label="Fecha">{fecha(pago.creadoEn)}</span>
             </div>)}
         </div> : null}
+    </AdminLayout>;
+}
+
+function ProductoFila({ producto, onSaved }: { producto: AdminProducto; onSaved: () => void }) {
+    const [precio, setPrecio] = React.useState(String(producto.precio));
+    const [stock, setStock] = React.useState(String(producto.stock));
+    const [activo, setActivo] = React.useState(producto.activo);
+    const [estado, setEstado] = React.useState<'listo' | 'guardando' | 'guardado' | 'error'>('listo');
+    const [error, setError] = React.useState('');
+
+    const guardar = async (cambios: { precio: number; stock: number; activo: boolean }) => {
+        setEstado('guardando');
+        setError('');
+        try {
+            await guardarProducto(producto.slug, cambios);
+            setEstado('guardado');
+            onSaved();
+            setTimeout(() => setEstado('listo'), 1500);
+        } catch (problem) {
+            setEstado('error');
+            setError(problem instanceof Error ? problem.message : 'No se pudo guardar');
+        }
+    };
+
+    const numero = (valor: string) => Number(valor.replace(/[^0-9]/g, '')) || 0;
+
+    return <div className="choco-row" style={{ ['--cols' as string]: '2fr 1fr 1fr 1.2fr 0.9fr' }}>
+        <span data-label="Producto">{producto.nombre}</span>
+        <span data-label="Categoría">{producto.categoria}</span>
+        <span data-label="Precio">
+            <input
+                className="choco-input is-inline"
+                type="number"
+                min={0}
+                step={500}
+                value={precio}
+                onChange={(event) => setPrecio(event.target.value)}
+                onBlur={() => {
+                    const nuevo = numero(precio);
+                    setPrecio(String(nuevo));
+                    if (nuevo !== producto.precio) void guardar({ precio: nuevo, stock: numero(stock), activo });
+                }}
+                aria-label={`Precio de ${producto.nombre}`}
+            />
+        </span>
+        <span data-label="Stock" className="choco-stock">
+            <button type="button" aria-label="Restar stock" onClick={() => {
+                const nuevo = Math.max(0, numero(stock) - 1);
+                setStock(String(nuevo));
+                void guardar({ precio: numero(precio), stock: nuevo, activo });
+            }}>−</button>
+            <span>{numero(stock)}</span>
+            <button type="button" aria-label="Sumar stock" onClick={() => {
+                const nuevo = numero(stock) + 1;
+                setStock(String(nuevo));
+                void guardar({ precio: numero(precio), stock: nuevo, activo });
+            }}>+</button>
+        </span>
+        <span data-label="Activo">
+            <button
+                type="button"
+                className={`choco-toggle${activo ? ' is-on' : ''}`}
+                aria-pressed={activo}
+                onClick={() => {
+                    const nuevo = !activo;
+                    setActivo(nuevo);
+                    void guardar({ precio: numero(precio), stock: numero(stock), activo: nuevo });
+                }}
+            >{activo ? 'Sí' : 'No'}</button>
+            {estado === 'guardando' ? <span className="choco-code"> guardando…</span> : null}
+            {estado === 'guardado' ? <span className="choco-code"> guardado</span> : null}
+            {estado === 'error' ? <span className="choco-error"> {error}</span> : null}
+        </span>
+    </div>;
+}
+
+export function AdminProductsLive() {
+    const productos = useApi<AdminProducto[]>(getProductos);
+    const lista = productos.data ?? [];
+    return <AdminLayout active="productos" title="Productos" subtitle="Cambia precio, stock y disponibilidad. Cada cambio se guarda en la base de datos de la tienda." note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={productos.loading} error={productos.error} vacio={lista.length === 0} />
+        {lista.length ? <div className="choco-table">
+            <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '2fr 1fr 1fr 1.2fr 0.9fr' }}>
+                <span>Producto</span><span>Categoría</span><span>Precio</span><span>Stock</span><span>Activo</span>
+            </div>
+            {lista.map((producto) => <ProductoFila key={producto.slug} producto={producto} onSaved={productos.reload} />)}
+        </div> : null}
+        <p className="choco-note">Los precios del catálogo son de ejemplo: el perfil de Instagram no publica precios. Cambia aquí los reales cuando los definas.</p>
+    </AdminLayout>;
+}
+
+export function AdminCustomersLive() {
+    const clientes = useApi<AdminCliente[]>(getClientes);
+    const lista = clientes.data ?? [];
+    return <AdminLayout active="clientes" title="Clientes" subtitle={`${lista.length} clientes registrados con pedidos.`} note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={clientes.loading} error={clientes.error} vacio={lista.length === 0} />
+        {lista.length ? <div className="choco-table">
+            <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '1.4fr 1fr 1fr 1.2fr 0.7fr 1fr' }}>
+                <span>Cliente</span><span>Teléfono</span><span>Ciudad</span><span>Correo</span><span>Pedidos</span><span>Total comprado</span>
+            </div>
+            {lista.map((cliente) => <div className="choco-row" key={cliente.telefono} style={{ ['--cols' as string]: '1.4fr 1fr 1fr 1.2fr 0.7fr 1fr' }}>
+                <span data-label="Cliente">{cliente.nombre}</span>
+                <span data-label="Teléfono">{cliente.telefono}</span>
+                <span data-label="Ciudad">{cliente.ciudad ?? ''}</span>
+                <span data-label="Correo">{cliente.email ?? ''}</span>
+                <span data-label="Pedidos">{cliente.pedidos}</span>
+                <span data-label="Total comprado">{money(cliente.totalComprado)}</span>
+            </div>)}
+        </div> : null}
+    </AdminLayout>;
+}
+
+export function AdminIntegrationsLive() {
+    const integraciones = useApi<AdminIntegracion>(getIntegraciones);
+    const data = integraciones.data;
+    return <AdminLayout active="integraciones" title="Integraciones de pago" subtitle="Estado real del cobro, leído de la base de datos." note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={integraciones.loading} error={integraciones.error} />
+        {data ? <section className="choco-card">
+            <p className="choco-card-title">Estado actual</p>
+            <ul className="choco-list">
+                <li>Proveedor configurado: <strong>{data.proveedor}</strong>{data.llavesReales ? '' : ' (simulador, no cobra dinero real)'}</li>
+                <li>Pagos registrados: {data.pagos} · aprobados {data.aprobados} · pendientes {data.pendientes} · rechazados {data.rechazados}</li>
+                <li>Monto aprobado: {money(data.montoAprobado)}</li>
+                <li>Último pago: {data.ultimoPagoEn ? fecha(data.ultimoPagoEn) : 'sin pagos todavía'}</li>
+            </ul>
+            <p className="choco-note">Para cobrar de verdad hay que cambiar PAYMENT_PROVIDER en el servidor y cargar las llaves del proveedor. Mientras diga "demo", ningún cobro es real.</p>
+        </section> : null}
     </AdminLayout>;
 }
