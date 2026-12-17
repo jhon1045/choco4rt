@@ -6,6 +6,16 @@ import logo from './photos/logo.jpg';
 
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
 
+/* Cada categoría lleva su icono en un círculo de color, todos del mismo tamaño. */
+const ICONO_CATEGORIA: Record<string, { icono: string; tono: string }> = {
+    Corazones: { icono: 'favorite', tono: 'rosa' },
+    Cajas: { icono: 'redeem', tono: 'cacao' },
+    Flores: { icono: 'local_florist', tono: 'uva' },
+    Fresas: { icono: 'nutrition', tono: 'rojo' },
+    Bombones: { icono: 'cookie', tono: 'oro' },
+    Combos: { icono: 'celebration', tono: 'teal' },
+};
+
 export function SiteHeader() {
     const { cartCount, products } = useStore();
     const navigate = useNavigate();
@@ -29,9 +39,9 @@ export function SiteHeader() {
     return <header className="choco-top">
         <div className="choco-top-bleed is-announce">
             <div className="choco-top-inner choco-announce">
-                <span>Envío gratis desde {money(120000)}</span>
-                <span>Recogida sin costo en Sabaneta</span>
-                <span>Nequi · Tarjeta · Contraentrega</span>
+                <span><span className="material-symbols-outlined" aria-hidden="true">local_shipping</span>Envío gratis desde {money(120000)}</span>
+                <span><span className="material-symbols-outlined" aria-hidden="true">storefront</span>Recogida sin costo en Sabaneta</span>
+                <span><span className="material-symbols-outlined" aria-hidden="true">payments</span>Nequi · Tarjeta · Contraentrega</span>
             </div>
         </div>
         <div className="choco-top-bleed is-head">
@@ -67,8 +77,17 @@ export function SiteHeader() {
         </div>
         <div className="choco-top-inner">
             <nav className="choco-catrow" aria-label="Categorías">
-                <Link to="/tienda" className="choco-catrow-pill is-all">Todo el catálogo</Link>
-                {categories.map((category) => <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catrow-pill">{category}</Link>)}
+                <Link to="/tienda" className="choco-catrow-pill is-all">
+                    <span className="choco-catrow-ico"><span className="material-symbols-outlined" aria-hidden="true">apps</span></span>
+                    Todo el catálogo
+                </Link>
+                {categories.map((category) => {
+                    const dato = ICONO_CATEGORIA[category] ?? { icono: 'redeem', tono: 'cacao' };
+                    return <Link key={category} to={`/tienda?cat=${encodeURIComponent(category)}`} className="choco-catrow-pill">
+                        <span className={`choco-catrow-ico is-${dato.tono}`}><span className="material-symbols-outlined" aria-hidden="true">{dato.icono}</span></span>
+                        {category}
+                    </Link>;
+                })}
             </nav>
         </div>
     </header>;
