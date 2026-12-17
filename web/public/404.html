@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>choco4RT</title>
+    <script>
+      // El sitio es una app de una sola página: si el servidor no conoce la ruta,
+      // volvemos al inicio y le pasamos la ruta original para restaurarla.
+      var destino = location.pathname + location.search;
+      location.replace('/?r=' + encodeURIComponent(destino));
+    </script>
+  </head>
+  <body></body>
+</html>
