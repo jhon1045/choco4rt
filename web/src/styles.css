@@ -919,10 +919,10 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-trust-title .is-corto { display: none; }
 @media (min-width: 768px) {
     .choco-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; gap: 0 12px; padding: 14px 12px; }
-    .choco-trust-item { align-items: center; gap: 7px; }
-    .choco-trust-text { display: none; }
-    .choco-trust-icon { font-size: 18px; width: 18px; }
-    .choco-trust-title { font-size: 11px; line-height: 15px; white-space: nowrap; }
+    .choco-trust-item { align-items: flex-start; gap: 6px; }
+    .choco-trust-text { display: block; font-size: 9.5px; line-height: 12px; }
+    .choco-trust-icon { font-size: 16px; width: 16px; }
+    .choco-trust-title { font-size: 11.5px; line-height: 14px; white-space: normal; }
     .choco-trust-title.has-corto .is-largo { display: none; }
     .choco-trust-title.has-corto .is-corto { display: inline; }
 }
