@@ -13,6 +13,13 @@ export function App() {
     const { pathname } = useLocation();
     const enAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 
+    // En el carrito del celular el encabezado de la tienda (logo, buscador y categorías) se reemplaza por la
+    // flecha con "Carrito (N)". La clase va en el body para que el CSS alcance al encabezado sin tocar el resto.
+    React.useEffect(() => {
+        document.body.classList.toggle('is-carrito', pathname === '/carrito');
+        return () => document.body.classList.remove('is-carrito');
+    }, [pathname]);
+
     // El panel tiene su propia estructura: nada del encabezado, la cinta ni el menú de la tienda.
     if (enAdmin) {
         return <StoreProvider>

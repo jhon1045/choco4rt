@@ -1234,8 +1234,10 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 }
 
 /* En el celular el pago va solo en la barra fija de abajo: el resumen termina en el total a pagar.
-   En la web no cambia nada: ahí el botón vive dentro del resumen. */
-@media (max-width: 899px) {
+   En la web no cambia nada: ahí el botón vive dentro del resumen.
+   Va hasta 699px, el mismo ancho en que aparece la barra fija: entre 700 y 899px no hay barra,
+   así que el resumen tiene que conservar su botón o el carrito se queda sin forma de pagar. */
+@media (max-width: 699px) {
     .choco-cart-summary .choco-cart-actions,
     .choco-cart-summary .choco-cart-paymethods { display: none; }
 }
@@ -1246,6 +1248,77 @@ html, body { min-height: 100%; }
 #root > .choco-shell { flex: 1 0 auto; }
 @media (min-width: 900px) {
     .choco-foot { margin-top: 48px; }
+}
+
+/* ---------- Carrito en el celular: mismo orden y ritmo que el mockup móvil ---------- */
+/* Arriba queda solo la cinta roja, la flecha con "Carrito (N)" y el chip de pago: el logo, el buscador,
+   el botón "Armar mi caja" y el menú de categorías no se muestran en el carrito del celular. */
+@media (max-width: 899px) {
+    body.is-carrito .choco-top-bleed.is-head,
+    body.is-carrito .choco-catrow { display: none; }
+    body.is-carrito .choco-top { gap: 0; }
+    body.is-carrito .choco-shell { padding-top: 0; }
+    /* El conteo de la lista repetía el "Carrito (N)" del encabezado. */
+    body.is-carrito .choco-cart-listhead-count { display: none; }
+}
+
+/* Solo por debajo de 700px, el ancho en que el carrito usa la barra fija de abajo. */
+@media (max-width: 699px) {
+    /* La fila de "Carrito (N)" se queda pegada arriba al bajar por la lista, como en el mockup. */
+    /* El margen lateral del carrito es de 12px, como el mockup: las tarjetas ganan ancho. */
+    body.is-carrito .choco-shell { padding-left: 12px; padding-right: 12px; }
+
+    body.is-carrito .choco-cart-head {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        margin: 0 -12px;
+        padding: 10px 12px;
+        background: #fff;
+        border-bottom: 1px solid var(--ds-hairline);
+    }
+
+    /* La franja "3 productos" repetía el "Carrito (3)" del encabezado: la lista arranca en el primer producto. */
+    .choco-cart-listhead { display: none; }
+
+    /* El progreso de envío queda corto, como en el mockup, y la lista va pegada debajo. */
+    .choco-ship-card { padding: 12px; gap: 4px; }
+    /* La fila del progreso hereda un margen de 11px del bloque de envío viejo: aquí va sin margen. */
+    .choco-ship-card .choco-ship-row { gap: 8px; margin-bottom: 0; }
+    .choco-ship-msg { font-size: 13px; line-height: 18px; }
+    .choco-ship-track { height: 8px; }
+
+    /* El sugerido, en una sola línea: foto, texto y botón, como el mockup. */
+    .choco-cart-upsell {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        grid-template-areas: "foto eyebrow boton" "foto copy boton";
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 2px;
+        padding: 12px;
+    }
+    .choco-cart-upsell-grid { display: contents; }
+    .choco-cart-upsell-item { display: contents; }
+    .choco-cart-upsell-item + .choco-cart-upsell-item { display: none; }
+    .choco-cart-upsell-item img { grid-area: foto; width: 56px; height: 56px; }
+    .choco-cart-upsell-eyebrow { grid-area: eyebrow; align-self: end; letter-spacing: 0; }
+    .choco-cart-upsell-copy { grid-area: copy; flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px; align-self: start; }
+    .choco-cart-upsell-name { font-size: 13px; line-height: 18px; }
+    .choco-cart-upsell-price { font-size: 13px; }
+    .choco-cart-upsell-price::before { content: "· "; color: var(--ds-ink-2); font-weight: 400; }
+    .choco-cart-upsell-add { grid-area: boton; }
+}
+
+/* Pantallas angostas: el rótulo del sugerido pasa arriba, a todo el ancho, y el texto se apila. */
+@media (max-width: 419px) {
+    .choco-cart-upsell-eyebrow { font-size: 10px; }
+}
+@media (max-width: 359px) {
+    .choco-cart-upsell { grid-template-areas: "eyebrow eyebrow eyebrow" "foto copy boton"; row-gap: 6px; }
+    .choco-cart-upsell-eyebrow { align-self: center; }
+    .choco-cart-upsell-copy { flex-direction: column; align-items: flex-start; gap: 0; }
+    .choco-cart-upsell-price::before { content: none; }
 }
 
 /* ==========================================================================
