@@ -46,10 +46,6 @@ export function SiteHeader() {
                     <span className="material-symbols-outlined" aria-hidden="true">redeem</span>
                     Armar mi caja
                 </a>
-                <a className="choco-top-link" href={WHATSAPP} target="_blank" rel="noreferrer">
-                    <span className="material-symbols-outlined" aria-hidden="true">chat</span>
-                    WhatsApp
-                </a>
                 <Link to="/carrito" className="choco-cart" aria-label={`Carrito, ${cartCount} productos`}>
                     <span className="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
                     Carrito

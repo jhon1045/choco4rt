@@ -27,9 +27,7 @@ export function HeroBanner() {
 
 const trust = [
     { icon: 'verified', tone: 'ok', title: 'Entrega en 24 horas', text: 'Sabaneta, Envigado, Itagüí y Medellín' },
-    { icon: 'local_shipping', tone: 'accent', title: `Envío gratis +${money(120000)}`, text: 'O recogida gratis en el taller' },
     { icon: 'payments', tone: 'gold', title: 'Nequi y contraentrega', text: 'Confirmación inmediata en línea' },
-    { icon: 'edit_note', tone: 'cacao', title: 'Tarjeta escrita a mano', text: 'Incluida en cajas personalizadas' },
 ];
 
 export function TrustBar() {

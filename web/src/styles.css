@@ -373,7 +373,7 @@
 .choco-band-copy .choco-btn .material-symbols-outlined { font-size: 18px; }
 
 @media (min-width: 700px) {
-    .choco-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 18px 20px; }
+    .choco-trust { grid-template-columns: repeat(2, max-content); justify-content: center; gap: 18px 64px; padding: 18px 24px; }
 }
 @media (max-width: 699px) {
     .choco-banner img { height: 270px; object-position: 70% center; }
