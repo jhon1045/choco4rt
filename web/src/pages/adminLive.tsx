@@ -1,0 +1,251 @@
+import React from 'react';
+import { Outlet } from 'react-router-dom';
+import { money } from '../data';
+import { StatusPill } from '../ui';
+import { AdminLayout } from './admin';
+import {
+    adminLogin,
+    adminToken,
+    cambiarEstado,
+    getFacturas,
+    getPagos,
+    getPedidos,
+    getResumen,
+    type AdminFactura,
+    type AdminPago,
+    type AdminPedido,
+    type AdminResumen,
+} from '../adminApi';
+
+const ESTADOS = ['pendiente', 'pagado', 'alistando', 'enviado', 'entregado', 'cancelado'];
+
+const capitalizar = (value: string) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : '');
+
+const fecha = (iso: string) => {
+    if (!iso) return '';
+    const date = new Date(iso.length <= 10 ? `${iso}T12:00:00` : iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    return date.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+function useApi<T>(load: () => Promise<T>) {
+    const [state, setState] = React.useState<{ loading: boolean; error: string; data: T | null }>({
+        loading: true,
+        error: '',
+        data: null,
+    });
+    const run = React.useCallback(() => {
+        setState({ loading: true, error: '', data: null });
+        load()
+            .then((data) => setState({ loading: false, error: '', data }))
+            .catch((error: unknown) =>
+                setState({ loading: false, error: error instanceof Error ? error.message : 'No se pudo cargar', data: null }),
+            );
+    }, [load]);
+    React.useEffect(run, [run]);
+    return { ...state, reload: run };
+}
+
+function LoginPanel() {
+    const [email, setEmail] = React.useState('');
+    const [password, setPassword] = React.useState('');
+    const [error, setError] = React.useState('');
+    const [busy, setBusy] = React.useState(false);
+
+    const submit = async (event: React.FormEvent) => {
+        event.preventDefault();
+        setError('');
+        setBusy(true);
+        try {
+            await adminLogin(email.trim(), password);
+            window.location.reload();
+        } catch (problem) {
+            setError(problem instanceof Error ? problem.message : 'No se pudo entrar');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return <section className="choco-card" style={{ maxWidth: 420, margin: '40px auto' }}>
+        <p className="choco-eyebrow">Panel de administración</p>
+        <h1 className="choco-display is-page">Entra con tu cuenta</h1>
+        <p className="choco-note">Solo el equipo de choco4RT. La sesión se guarda mientras la pestaña esté abierta.</p>
+        <form onSubmit={submit} className="choco-form-grid" style={{ gridTemplateColumns: '1fr' }}>
+            <div className="choco-field">
+                <label className="choco-field-label" htmlFor="admin-email">Correo</label>
+                <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            </div>
+            <div className="choco-field">
+                <label className="choco-field-label" htmlFor="admin-password">Contraseña</label>
+                <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            </div>
+            {error ? <p className="choco-error">{error}</p> : null}
+            <button type="submit" className="choco-btn is-primary is-block" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+        </form>
+    </section>;
+}
+
+/** Toda la sección /admin pasa por aquí: sin sesión válida no se ve nada. */
+export function AdminGate({ children }: { children?: React.ReactNode }) {
+    const [token, setToken] = React.useState(() => adminToken.get());
+    React.useEffect(() => {
+        const onStorage = () => setToken(adminToken.get());
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
+    if (!token) return <LoginPanel />;
+    return <>{children ?? <Outlet />}</>;
+}
+
+function Aviso({ loading, error, vacio }: { loading: boolean; error: string; vacio?: boolean }) {
+    if (loading) return <p className="choco-note">Cargando desde la base de datos…</p>;
+    if (error) return <p className="choco-error">{error}</p>;
+    if (vacio) return <p className="choco-note">Todavía no hay registros.</p>;
+    return null;
+}
+
+export function AdminHomeLive() {
+    const resumen = useApi<AdminResumen>(getResumen);
+    const pedidos = useApi<AdminPedido[]>(getPedidos);
+    const ultimos = (pedidos.data ?? []).slice(0, 5);
+    return <AdminLayout
+        active="resumen"
+        title="Resumen"
+        subtitle="Lo que está pasando en la tienda, leído de la base de datos."
+        note="Datos en vivo desde la base de datos de la tienda."
+    >
+        <Aviso loading={resumen.loading} error={resumen.error} />
+        {resumen.data ? <div className="choco-admin-two">
+            <div className="choco-kpi"><p className="choco-kpi-label">Ventas</p><p className="choco-kpi-value">{money(resumen.data.ventas)}</p><p className="choco-kpi-note">Sin contar pedidos cancelados</p></div>
+            <div className="choco-kpi"><p className="choco-kpi-label">Pedidos</p><p className="choco-kpi-value">{resumen.data.pedidos}</p><p className="choco-kpi-note">{resumen.data.porDespachar} por despachar</p></div>
+            <div className="choco-kpi"><p className="choco-kpi-label">Ticket promedio</p><p className="choco-kpi-value">{money(resumen.data.ticketPromedio)}</p></div>
+            <div className="choco-kpi"><p className="choco-kpi-label">Productos activos</p><p className="choco-kpi-value">{resumen.data.productos}</p></div>
+        </div> : null}
+
+        <section className="choco-section">
+            <h2 className="choco-h2">Últimos pedidos</h2>
+            <Aviso loading={pedidos.loading} error={pedidos.error} vacio={ultimos.length === 0} />
+            {ultimos.length ? <div className="choco-table">
+                <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '0.9fr 0.9fr 1.4fr 0.9fr 0.9fr' }}>
+                    <span>Pedido</span><span>Fecha</span><span>Cliente</span><span>Total</span><span>Estado</span>
+                </div>
+                {ultimos.map((pedido) => <div className="choco-row" key={pedido.numero} style={{ ['--cols' as string]: '0.9fr 0.9fr 1.4fr 0.9fr 0.9fr' }}>
+                    <span data-label="Pedido">{pedido.numero}</span>
+                    <span data-label="Fecha">{fecha(pedido.creadoEn)}</span>
+                    <span data-label="Cliente">{pedido.clienteNombre}</span>
+                    <span data-label="Total">{money(pedido.total)}</span>
+                    <span data-label="Estado"><StatusPill status={capitalizar(pedido.estado)} /></span>
+                </div>)}
+            </div> : null}
+        </section>
+    </AdminLayout>;
+}
+
+export function AdminOrdersLive() {
+    const pedidos = useApi<AdminPedido[]>(getPedidos);
+    const [open, setOpen] = React.useState('');
+    const [saving, setSaving] = React.useState('');
+    const [error, setError] = React.useState('');
+    const lista = pedidos.data ?? [];
+    const selected = lista.find((pedido) => pedido.numero === open);
+
+    const cambiar = async (numero: string, estado: string) => {
+        setSaving(numero);
+        setError('');
+        try {
+            await cambiarEstado(numero, estado);
+            pedidos.reload();
+        } catch (problem) {
+            setError(problem instanceof Error ? problem.message : 'No se pudo cambiar el estado');
+        } finally {
+            setSaving('');
+        }
+    };
+
+    return <AdminLayout active="pedidos" title="Pedidos" subtitle={`${lista.length} pedidos en la base de datos.`} note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={pedidos.loading} error={pedidos.error} vacio={lista.length === 0} />
+        {error ? <p className="choco-error">{error}</p> : null}
+
+        {selected ? <section className="choco-card">
+            <div className="choco-card-head">
+                <div>
+                    <p className="choco-card-title">Pedido {selected.numero} · factura {selected.factura ?? 'pendiente'}</p>
+                    <p className="choco-note">{fecha(selected.creadoEn)} · {selected.metodoPago} · {selected.referenciaPago}</p>
+                </div>
+                <button type="button" className="choco-link as-button" onClick={() => setOpen('')}>Cerrar</button>
+            </div>
+            <p className="choco-body">{selected.clienteNombre} · {selected.clienteTelefono}{selected.clienteEmail ? ` · ${selected.clienteEmail}` : ''}</p>
+            <ul className="choco-summary-lines">
+                {selected.items.map((item) => <li key={item.nombre}><span>{item.cantidad} × {item.nombre}</span><span>{money(item.precioUnitario * item.cantidad)}</span></li>)}
+                <li><span>Envío a {selected.ciudad}</span><span>{selected.envio ? money(selected.envio) : 'Gratis'}</span></li>
+                <li className="is-total"><span>Total</span><span>{money(selected.total)}</span></li>
+            </ul>
+            <p className="choco-note">{selected.direccion}{selected.notas ? ` · ${selected.notas}` : ''}</p>
+            <div className="choco-status-buttons">
+                {ESTADOS.map((estado) => <button
+                    key={estado}
+                    type="button"
+                    className={`choco-chip${selected.estado === estado ? ' is-on' : ''}`}
+                    disabled={saving === selected.numero}
+                    onClick={() => void cambiar(selected.numero, estado)}
+                >{capitalizar(estado)}</button>)}
+            </div>
+        </section> : null}
+
+        {lista.length ? <div className="choco-table">
+            <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '0.9fr 0.8fr 1.3fr 1fr 0.9fr 0.9fr 0.5fr' }}>
+                <span>Pedido</span><span>Fecha</span><span>Cliente</span><span>Ciudad</span><span>Total</span><span>Estado</span><span />
+            </div>
+            {lista.map((pedido) => <div className="choco-row" key={pedido.numero} style={{ ['--cols' as string]: '0.9fr 0.8fr 1.3fr 1fr 0.9fr 0.9fr 0.5fr' }}>
+                <span data-label="Pedido">{pedido.numero}</span>
+                <span data-label="Fecha">{fecha(pedido.creadoEn)}</span>
+                <span data-label="Cliente">{pedido.clienteNombre}</span>
+                <span data-label="Ciudad">{pedido.ciudad}</span>
+                <span data-label="Total">{money(pedido.total)}</span>
+                <span data-label="Estado"><StatusPill status={capitalizar(pedido.estado)} /></span>
+                <span data-label=""><button type="button" className="choco-link as-button" onClick={() => setOpen(pedido.numero)}>Ver</button></span>
+            </div>)}
+        </div> : null}
+    </AdminLayout>;
+}
+
+export function AdminInvoicesLive() {
+    const facturas = useApi<AdminFactura[]>(getFacturas);
+    const lista = facturas.data ?? [];
+    return <AdminLayout active="facturas" title="Facturas" subtitle={`${lista.length} facturas emitidas por la tienda.`} note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={facturas.loading} error={facturas.error} vacio={lista.length === 0} />
+        {lista.length ? <div className="choco-table">
+            <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '0.9fr 0.9fr 0.9fr 0.9fr 0.9fr' }}>
+                <span>Factura</span><span>Fecha</span><span>Subtotal</span><span>IVA incluido</span><span>Total</span>
+            </div>
+            {lista.map((factura) => <div className="choco-row" key={factura.numero} style={{ ['--cols' as string]: '0.9fr 0.9fr 0.9fr 0.9fr 0.9fr' }}>
+                <span data-label="Factura">{factura.numero}</span>
+                <span data-label="Fecha">{fecha(factura.fecha)}</span>
+                <span data-label="Subtotal">{money(factura.subtotal)}</span>
+                <span data-label="IVA incluido">{money(factura.ivaIncluido)}</span>
+                <span data-label="Total">{money(factura.total)}</span>
+            </div>)}
+        </div> : null}
+    </AdminLayout>;
+}
+
+export function AdminPaymentsLive() {
+    const pagos = useApi<AdminPago[]>(getPagos);
+    const lista = pagos.data ?? [];
+    return <AdminLayout active="pagos" title="Pagos" subtitle={`${lista.length} pagos registrados.`} note="Datos en vivo desde la base de datos de la tienda.">
+        <Aviso loading={pagos.loading} error={pagos.error} vacio={lista.length === 0} />
+        {lista.length ? <div className="choco-table">
+            <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '1.2fr 0.9fr 0.9fr 0.9fr 0.9fr 0.9fr' }}>
+                <span>Referencia</span><span>Proveedor</span><span>Método</span><span>Monto</span><span>Estado</span><span>Fecha</span>
+            </div>
+            {lista.map((pago) => <div className="choco-row" key={`${pago.referencia}-${pago.creadoEn}`} style={{ ['--cols' as string]: '1.2fr 0.9fr 0.9fr 0.9fr 0.9fr 0.9fr' }}>
+                <span data-label="Referencia">{pago.referencia}</span>
+                <span data-label="Proveedor">{pago.proveedor}</span>
+                <span data-label="Método">{pago.metodo}{pago.ultimos4 ? ` ····${pago.ultimos4}` : ''}</span>
+                <span data-label="Monto">{money(pago.monto)}</span>
+                <span data-label="Estado"><StatusPill status={capitalizar(pago.estado)} /></span>
+                <span data-label="Fecha">{fecha(pago.creadoEn)}</span>
+            </div>)}
+        </div> : null}
+    </AdminLayout>;
+}

@@ -18,7 +18,7 @@ const tabs = [
     { to: '/admin/integraciones', label: 'Integraciones', key: 'integraciones' },
 ];
 
-export function AdminLayout({ active, title, subtitle, children }: { active: string; title: string; subtitle: string; children: React.ReactNode }) {
+export function AdminLayout({ active, title, subtitle, note, children }: { active: string; title: string; subtitle: string; note?: string; children: React.ReactNode }) {
     return <div className="choco-admin">
         <header className="choco-admin-head">
             <div>
@@ -31,7 +31,7 @@ export function AdminLayout({ active, title, subtitle, children }: { active: str
         <nav className="choco-admin-nav" aria-label="Secciones del panel">
             {tabs.map((tab) => <Link key={tab.key} to={tab.to} className={`choco-chip${active === tab.key ? ' is-on' : ''}`}>{tab.label}</Link>)}
         </nav>
-        <p className="choco-admin-note">Datos de demostración guardados en el navegador. Los pedidos que hagas en la tienda aparecen aquí al instante.</p>
+        <p className="choco-admin-note">{note ?? 'Datos de ejemplo guardados en el navegador: esta sección todavía no lee la base de datos.'}</p>
         {children}
     </div>;
 }

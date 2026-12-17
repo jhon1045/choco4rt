@@ -4,7 +4,8 @@ import { StoreProvider } from './store';
 import { SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
 import { CartPage, CheckoutPage, OrderView } from './pages/checkout';
-import { AdminCustomers, AdminData, AdminHome, AdminIntegrations, AdminInvoices, AdminOrders, AdminPayments, AdminProducts } from './pages/admin';
+import { AdminCustomers, AdminData, AdminIntegrations, AdminProducts } from './pages/admin';
+import { AdminGate, AdminHomeLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive } from './pages/adminLive';
 
 export function App() {
     return (
@@ -19,14 +20,16 @@ export function App() {
                         <Route path="/carrito" element={<CartPage />} />
                         <Route path="/checkout" element={<CheckoutPage />} />
                         <Route path="/pedido" element={<OrderView id="" />} />
-                        <Route path="/admin" element={<AdminHome />} />
-                        <Route path="/admin/pedidos" element={<AdminOrders />} />
-                        <Route path="/admin/productos" element={<AdminProducts />} />
-                        <Route path="/admin/clientes" element={<AdminCustomers />} />
-                        <Route path="/admin/facturas" element={<AdminInvoices />} />
-                        <Route path="/admin/pagos" element={<AdminPayments />} />
-                        <Route path="/admin/datos" element={<AdminData />} />
-                        <Route path="/admin/integraciones" element={<AdminIntegrations />} />
+                        <Route path="/admin" element={<AdminGate />}>
+                            <Route index element={<AdminHomeLive />} />
+                            <Route path="pedidos" element={<AdminOrdersLive />} />
+                            <Route path="productos" element={<AdminProducts />} />
+                            <Route path="clientes" element={<AdminCustomers />} />
+                            <Route path="facturas" element={<AdminInvoicesLive />} />
+                            <Route path="pagos" element={<AdminPaymentsLive />} />
+                            <Route path="datos" element={<AdminData />} />
+                            <Route path="integraciones" element={<AdminIntegrations />} />
+                        </Route>
                         <Route path="*" element={<Home />} />
                     </Routes>
                 </main>
