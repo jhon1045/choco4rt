@@ -39,9 +39,17 @@ export function SiteHeader() {
     return <header className="choco-top">
         <div className="choco-top-bleed is-announce">
             <div className="choco-top-inner choco-announce">
-                <span><span className="material-symbols-outlined" aria-hidden="true">local_shipping</span>Envío gratis desde {money(120000)}</span>
+                <span>
+                    <span className="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                    <span className="choco-announce-full">Envío gratis desde {money(120000)}</span>
+                    <span className="choco-announce-short">Envío gratis +{money(120000)}</span>
+                </span>
                 <span><span className="material-symbols-outlined" aria-hidden="true">storefront</span>Recogida sin costo en Sabaneta</span>
-                <span><span className="material-symbols-outlined" aria-hidden="true">payments</span>Nequi · Tarjeta · Contraentrega</span>
+                <span>
+                    <span className="material-symbols-outlined" aria-hidden="true">payments</span>
+                    <span className="choco-announce-full">Nequi · Tarjeta · Contraentrega</span>
+                    <span className="choco-announce-short">Nequi · Tarjeta</span>
+                </span>
             </div>
         </div>
         <div className="choco-top-bleed is-head">
