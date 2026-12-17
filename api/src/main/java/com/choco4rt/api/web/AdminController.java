@@ -37,9 +37,42 @@ public class AdminController {
         this.pedidoService = pedidoService;
     }
 
+    /** El panel recibe una forma plana: sin ciclos y sin proxies de Hibernate. */
+    public record AdminItemDto(String nombre, Integer cantidad, Integer precioUnitario) {}
+
+    public record AdminPedidoDto(String numero, String estado, Integer subtotal, Integer envio, Integer total,
+                                 String metodoPago, String direccion, String ciudad, String notas,
+                                 String referenciaPago, java.time.Instant creadoEn,
+                                 String clienteNombre, String clienteTelefono, String clienteEmail,
+                                 String factura, List<AdminItemDto> items) {}
+
     @GetMapping("/pedidos")
-    public List<Pedido> pedidos() {
-        return pedidos.findAllByOrderByCreadoEnDesc();
+    @Transactional(readOnly = true)
+    public List<AdminPedidoDto> pedidos() {
+        Map<java.util.UUID, String> facturaPorPedido = new java.util.HashMap<>();
+        for (Factura factura : facturas.findAll()) {
+            facturaPorPedido.put(factura.getPedido().getId(), factura.getNumero());
+        }
+        return pedidos.findAllByOrderByCreadoEnDesc().stream().map(pedido -> new AdminPedidoDto(
+                pedido.getNumero(),
+                pedido.getEstado(),
+                pedido.getSubtotal(),
+                pedido.getEnvio(),
+                pedido.getTotal(),
+                pedido.getMetodoPago(),
+                pedido.getDireccion(),
+                pedido.getCiudad(),
+                pedido.getNotas(),
+                pedido.getReferenciaPago(),
+                pedido.getCreadoEn(),
+                pedido.getCliente() != null ? pedido.getCliente().getNombre() : null,
+                pedido.getCliente() != null ? pedido.getCliente().getTelefono() : null,
+                pedido.getCliente() != null ? pedido.getCliente().getEmail() : null,
+                facturaPorPedido.get(pedido.getId()),
+                pedido.getItems().stream()
+                        .map(item -> new AdminItemDto(item.getNombre(), item.getCantidad(), item.getPrecioUnitario()))
+                        .toList()
+        )).toList();
     }
 
     @PatchMapping("/pedidos/{numero}/estado")
