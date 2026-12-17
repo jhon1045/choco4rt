@@ -1197,7 +1197,10 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-upsell-goal { font-size: 10px; }
 }
 
-/* El pie sigue al contenido, con un respiro arriba para que no quede pegado a la última tarjeta. */
+/* El pie cierra la página: si el contenido es corto, se estira el contenido y el pie queda al final de la pantalla. */
+html, body { min-height: 100%; }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+#root > .choco-shell { flex: 1 0 auto; }
 @media (min-width: 900px) {
-    .choco-foot { margin-top: 64px; }
+    .choco-foot { margin-top: 48px; }
 }
