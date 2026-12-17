@@ -95,7 +95,7 @@ public class AuthService {
         private final long segundos;
 
         public DemasiadosIntentosException(long segundos) {
-            super("Demasiados intentos fallidos. Espera " + (segundos / 60 + 1) + " minutos y vuelve a intentar");
+            super("Demasiados intentos fallidos. Espera " + ((segundos + 59) / 60) + " minutos y vuelve a intentar");
             this.segundos = segundos;
         }
 
