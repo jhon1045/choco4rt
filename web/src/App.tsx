@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider } from './store';
 import { MobileBottomNav, MOSTRAR_PIE, SiteFooter, SiteHeader } from './ui';
 import { Home, ProductPage, Shop } from './pages/shop';
@@ -10,6 +10,7 @@ import { ProductModal } from './productModal';
 import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, AdminInvoicesLive, AdminOrdersLive, AdminPaymentsLive, AdminProductsLive } from './pages/adminLive';
 
 export function App() {
+    const { pathname } = useLocation();
     return (
         <StoreProvider>
             {/* El encabezado va fuera de la columna para que sus franjas lleguen de borde a borde. */}
@@ -39,7 +40,8 @@ export function App() {
                 </main>
                 {MOSTRAR_PIE ? <SiteFooter /> : null}
             </div>
-            <MobileBottomNav />
+            {/* En el carrito manda su propia barra de total y pago. */}
+            {pathname === '/carrito' ? null : <MobileBottomNav />}
             <ProductModal />
         </StoreProvider>
     );

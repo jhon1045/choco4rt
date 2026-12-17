@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FREE_SHIPPING_FROM, cityRates, longDate, money } from '../data';
+import { FREE_SHIPPING_FROM, cityRates, longDate, money, type Product } from '../data';
 import { useStore } from '../store';
 import { cardError, detectBrand, formatCard, formatExpiry, processPayment, onlyDigits, type GatewayStatus } from '../payments';
 import { Field, Qty, Select, StatusPill } from '../ui';
@@ -9,7 +9,7 @@ import { saveOrder, type SavedOrder } from '../api';
 const WHATSAPP = 'https://wa.me/573137646630';
 
 export function CartPage() {
-    const { cart, products, setQty, removeFromCart, cartSubtotal, shipping, cartTotal, city, setCity } = useStore();
+    const { cart, products, setQty, removeFromCart, addToCart, cartSubtotal, shipping, cartTotal, city, setCity, cartCount } = useStore();
     if (!cart.length) {
         return <section className="choco-empty">
             <h1 className="choco-display is-page">Tu carrito está vacío</h1>
@@ -17,42 +17,178 @@ export function CartPage() {
             <Link to="/tienda" className="choco-btn is-primary">Ver la tienda</Link>
         </section>;
     }
+
+    const ahora = Date.now();
+    const ofertaVigente = (product: Product) =>
+        Boolean(product.previousPrice && product.offerEndsAt && new Date(product.offerEndsAt).getTime() > ahora);
+
+    const lineas = cart
+        .map((line) => ({ line, product: products.find((row) => row.slug === line.slug) }))
+        .filter((row): row is { line: { slug: string; qty: number }; product: Product } => Boolean(row.product));
+
+    const unidades = cartCount;
+    const originalTotal = lineas.reduce((sum, row) => {
+        const base = ofertaVigente(row.product) ? (row.product.previousPrice as number) : row.product.price;
+        return sum + base * row.line.qty;
+    }, 0);
+    const descuento = Math.max(0, originalTotal - cartSubtotal);
+    const falta = Math.max(0, FREE_SHIPPING_FROM - cartSubtotal);
+    const progreso = Math.min(100, Math.round((cartSubtotal / FREE_SHIPPING_FROM) * 100));
+
+    const sugeridos = products
+        .filter((product) => product.active && product.stock > 0 && !cart.some((line) => line.slug === product.slug))
+        .sort((a, b) => (a.category === 'Flores' ? 0 : 1) - (b.category === 'Flores' ? 0 : 1) || a.price - b.price)
+        .slice(0, 2);
+
     return <>
-        <header className="choco-page-head">
-            <p className="choco-eyebrow">Carrito</p>
-            <h1 className="choco-display is-page">Revisa tu pedido</h1>
-        </header>
-        <div className="choco-cart-layout">
-            <div className="choco-lines">
-                {cart.map((line) => {
-                    const product = products.find((row) => row.slug === line.slug);
-                    if (!product) return null;
-                    return <div className="choco-line" key={line.slug}>
-                        <img src={product.photo} alt={product.name} />
-                        <div className="choco-line-copy">
-                            <p className="choco-line-name">{product.name}</p>
-                            <p className="choco-line-meta">{money(product.price)} por unidad</p>
-                            <button type="button" className="choco-link as-button" onClick={() => removeFromCart(line.slug)}>Quitar</button>
-                        </div>
-                        <div className="choco-line-side">
-                            <Qty value={line.qty} onChange={(next) => setQty(line.slug, next)} max={Math.max(1, product.stock)} />
-                            <p className="choco-line-total">{money(product.price * line.qty)}</p>
-                        </div>
-                    </div>;
-                })}
+        <div className="choco-cart-page">
+            <div className="choco-cart-col">
+                <div className="choco-cart-head">
+                    <Link to="/tienda" className="choco-cart-back">
+                        <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                        <span className="choco-cart-back-text">Seguir comprando</span>
+                    </Link>
+                    <span className="choco-cart-slash" aria-hidden="true">/</span>
+                    <h1 className="choco-cart-title">
+                        <span className="is-desk">Tu carrito de compras</span>
+                        <span className="is-mob">Carrito</span> ({unidades})
+                    </h1>
+                    <span className="choco-cart-secure">
+                        <span className="is-desk">Pago seguro con Nequi, Tarjeta o Contraentrega</span>
+                        <span className="is-mob">Nequi · Contraentrega</span>
+                    </span>
+                </div>
+
+                <section className="choco-ship-card">
+                    <div className="choco-ship-row">
+                        <span className="choco-ship-left">
+                            <span className="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                            <span className="choco-ship-msg">
+                                {falta > 0
+                                    ? '¡Te faltan ' + money(falta) + ' para envío GRATIS'
+                                    : '¡Tienes envío GRATIS'}
+                                <span className="choco-ship-tail"> en Sabaneta, Envigado, Itagüí y Medellín</span>!
+                            </span>
+                        </span>
+                        <span className="choco-ship-goal">Meta: {money(FREE_SHIPPING_FROM)}</span>
+                    </div>
+                    <div className="choco-ship-track" role="presentation">
+                        <span className="choco-ship-fill" style={{ width: progreso + '%' }} />
+                    </div>
+                </section>
+
+                <section className="choco-cart-list">
+                    <div className="choco-cart-listhead">
+                        <span className="choco-cart-listhead-count">{unidades} {unidades === 1 ? 'producto' : 'productos'}</span>
+                        <span className="choco-cart-listhead-desk">Despacho desde Taller Sabaneta</span>
+                    </div>
+                    {lineas.map(({ line, product }) => {
+                        const total = product.price * line.qty;
+                        const anterior = ofertaVigente(product) ? (product.previousPrice as number) * line.qty : 0;
+                        return <article className="choco-cart-line" key={line.slug}>
+                            <img className="choco-cart-line-img" src={product.photo} alt={product.name} />
+                            <div className="choco-cart-line-body">
+                                <div className="choco-cart-line-top">
+                                    <h2 className="choco-cart-line-name">{product.name}</h2>
+                                    <button type="button" className="choco-cart-line-del" aria-label={'Quitar ' + product.name + ' del carrito'} onClick={() => removeFromCart(line.slug)}>
+                                        <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                                    </button>
+                                </div>
+                                <span className="choco-cart-line-meta">{product.category} · {product.details[0]?.value ?? 'Hecho a mano en Sabaneta'}</span>
+                                <div className="choco-cart-line-bottom">
+                                    <div className="choco-cart-line-prices">
+                                        <span className="choco-cart-line-price">{money(total)}</span>
+                                        {anterior > 0 ? <>
+                                            <span className="choco-cart-line-was">{money(anterior)}</span>
+                                            <span className="choco-cart-line-off">-{Math.round((1 - product.price / (product.previousPrice as number)) * 100)}%</span>
+                                        </> : null}
+                                    </div>
+                                    <Qty value={line.qty} onChange={(next) => setQty(line.slug, next)} max={Math.max(1, product.stock)} />
+                                </div>
+                            </div>
+                        </article>;
+                    })}
+                </section>
+
+                {sugeridos.length && falta > 0 ? <section className="choco-cart-upsell">
+                    <span className="choco-cart-upsell-eyebrow">Completa y gana envío gratis</span>
+                    <div className="choco-cart-upsell-head">
+                        <span className="choco-cart-upsell-title">
+                            <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
+                            <h2>Completa tu regalo y desbloquea envío gratis</h2>
+                        </span>
+                    </div>
+                    <div className="choco-cart-upsell-grid">
+                        {sugeridos.map((product) => <div className="choco-cart-upsell-item" key={product.slug}>
+                            <img src={product.photo} alt={product.name} />
+                            <div className="choco-cart-upsell-copy">
+                                <span className="choco-cart-upsell-name">{product.name}</span>
+                                <span className="choco-cart-upsell-price">{money(product.price)}</span>
+                            </div>
+                            <button type="button" className="choco-cart-upsell-add" onClick={() => addToCart(product.slug)}>+ Agregar</button>
+                        </div>)}
+                    </div>
+                </section> : null}
             </div>
-            <aside className="choco-summary">
-                <p className="choco-summary-title">Resumen</p>
-                <Select label="Ciudad de entrega" value={city} onChange={setCity} options={['Sabaneta', ...cityRates.filter((row) => row.city !== 'Sabaneta').map((row) => row.city), 'Recoger en Sabaneta']} />
-                <dl className="choco-totals">
-                    <div><dt>Subtotal</dt><dd>{money(cartSubtotal)}</dd></div>
-                    <div><dt>Envío</dt><dd>{shipping === 0 ? 'Gratis' : money(shipping)}</dd></div>
-                    <div className="is-grand"><dt>Total</dt><dd>{money(cartTotal)}</dd></div>
-                </dl>
-                {cartSubtotal < FREE_SHIPPING_FROM ? <p className="choco-note">Te faltan {money(FREE_SHIPPING_FROM - cartSubtotal)} para el envío gratis.</p> : null}
-                <Link to="/checkout" className="choco-btn is-primary is-block">Continuar al pago</Link>
-                <p className="choco-note">Pagos en modo de prueba. No se cobra dinero real.</p>
+
+            <aside className="choco-cart-summary">
+                <h2 className="choco-cart-summary-title">Resumen del pedido</h2>
+                <label className="choco-cart-city">
+                    <span>Ciudad de entrega</span>
+                    <select value={city} onChange={(event) => setCity(event.target.value)}>
+                        {['Sabaneta', ...cityRates.filter((row) => row.city !== 'Sabaneta').map((row) => row.city), 'Recoger en Sabaneta'].map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                        ))}
+                    </select>
+                </label>
+                <div className="choco-cart-rows">
+                    {descuento > 0 ? <>
+                        <div className="choco-cart-row"><span>Precio original ({unidades})</span><span className="is-was">{money(originalTotal)}</span></div>
+                        <div className="choco-cart-row"><span>Descuento ofertas</span><span className="is-off">-{money(descuento)}</span></div>
+                    </> : <div className="choco-cart-row"><span>Subtotal ({unidades} {unidades === 1 ? 'producto' : 'productos'})</span><span>{money(cartSubtotal)}</span></div>}
+                    <div className="choco-cart-row"><span>Envío {city}</span><span>{shipping === 0 ? 'Gratis' : money(shipping)}</span></div>
+                </div>
+                <div className="choco-cart-grand">
+                    <span>Total a pagar</span>
+                    <span className="choco-cart-grand-value">{money(cartTotal)}</span>
+                </div>
+                {descuento > 0 ? <div className="choco-cart-save">
+                    <span className="material-symbols-outlined" aria-hidden="true">savings</span>
+                    <span>Estás ahorrando {money(descuento)} en este pedido</span>
+                </div> : null}
+                <div className="choco-cart-actions">
+                    <Link to="/checkout" className="choco-cart-pay">
+                        <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                        <span>Finalizar pedido · {money(cartTotal)}</span>
+                    </Link>
+                    <a className="choco-cart-wa" href={WHATSAPP} target="_blank" rel="noreferrer">
+                        <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+                        <span>Enviar pedido por WhatsApp</span>
+                    </a>
+                </div>
+                <div className="choco-cart-paymethods">
+                    <span>Métodos de pago disponibles:</span>
+                    <div>
+                        <span>Nequi 304 427 6939</span>
+                        <span>Tarjeta</span>
+                        <span>Contraentrega</span>
+                    </div>
+                </div>
             </aside>
+        </div>
+
+        <div className="choco-cart-bar">
+            <div className="choco-cart-bar-total">
+                <span>Total</span>
+                <strong>{money(cartTotal)}</strong>
+            </div>
+            <a className="choco-cart-bar-wa" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="Enviar pedido por WhatsApp">
+                <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+            </a>
+            <Link to="/checkout" className="choco-cart-bar-pay">
+                <span className="material-symbols-outlined" aria-hidden="true">lock</span>
+                <span>Finalizar pedido</span>
+            </Link>
         </div>
     </>;
 }
