@@ -10,6 +10,14 @@ export function SiteHeader() {
     const { cartCount, products } = useStore();
     const navigate = useNavigate();
     const [term, setTerm] = React.useState('');
+    /* El texto guía se acorta en tablet para que no se corte dentro del buscador. */
+    const [anchoVentana, setAnchoVentana] = React.useState(() => (typeof window === 'undefined' ? 1280 : window.innerWidth));
+    React.useEffect(() => {
+        const alCambiar = () => setAnchoVentana(window.innerWidth);
+        window.addEventListener('resize', alCambiar);
+        return () => window.removeEventListener('resize', alCambiar);
+    }, []);
+    const guiaBusqueda = anchoVentana < 1080 ? 'Buscar productos' : 'Buscar corazones, rosas, fresas, cajas personalizadas…';
     const categories = Array.from(new Set(products.map((product) => product.category)));
 
     const buscar = (event: React.FormEvent) => {
@@ -37,7 +45,7 @@ export function SiteHeader() {
                     type="search"
                     value={term}
                     onChange={(event) => setTerm(event.target.value)}
-                    placeholder="Buscar corazones, rosas, fresas, cajas personalizadas…"
+                    placeholder={guiaBusqueda}
                     aria-label="Buscar en el catálogo"
                 />
                 <button type="submit" aria-label="Buscar">

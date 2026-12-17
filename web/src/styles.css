@@ -1029,3 +1029,19 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 
 /* Botón "+ Agregar" del bloque de complementos del carrito: 44 de alto. */
 .choco-cart-upsell-add { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Pantallas grandes: la página aprovecha el ancho sin estirar nada ---------- */
+@media (min-width: 1440px) {
+    .choco-shell, .choco-top-inner, .choco-foot-grid, .choco-foot-legal { max-width: 1400px; }
+}
+@media (min-width: 1800px) {
+    .choco-shell, .choco-top-inner, .choco-foot-grid, .choco-foot-legal { max-width: 1640px; }
+}
+
+/* ---------- Jerarquía del rojo: el rojo queda por encima en tamaño del negro y del gris ---------- */
+.choco-eyebrow { font-size: 16px; letter-spacing: 0.3px; }
+.choco-banner-badge { font-size: 12px; padding: 4px 11px; }
+.choco-tile-badge { font-size: 11.5px; padding: 3px 7px; }
+.choco-tile-price { font-size: 22px; }
+.choco-deal-price { font-size: 18px; }
+.choco-price-big { font-size: 30px; }
