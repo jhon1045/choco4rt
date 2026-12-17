@@ -65,15 +65,51 @@ const todayIso = () => {
     return `${now.getFullYear()}-${month}-${day}`;
 };
 
+/* El carrito y el municipio viven también en el navegador: al recargar no se pierde nada. */
+const CARRITO_KEY = 'choco4rt-carrito-v1';
+const CIUDAD_KEY = 'choco4rt-ciudad-v1';
+
+const leerCarrito = (): CartLine[] => {
+    try {
+        const crudo = window.localStorage.getItem(CARRITO_KEY);
+        if (!crudo) return [];
+        const filas = JSON.parse(crudo);
+        if (!Array.isArray(filas)) return [];
+        const vistos = new Set<string>();
+        return filas
+            .filter((fila) => fila && typeof fila.slug === 'string' && seedProducts.some((producto) => producto.slug === fila.slug))
+            .filter((fila) => (vistos.has(fila.slug) ? false : vistos.add(fila.slug)))
+            .map((fila) => ({ slug: fila.slug, qty: Math.min(99, Math.max(1, Math.floor(Number(fila.qty) || 1))) }));
+    } catch {
+        return [];
+    }
+};
+
+const leerCiudad = (): string => {
+    try {
+        return window.localStorage.getItem(CIUDAD_KEY) || 'Sabaneta';
+    } catch {
+        return 'Sabaneta';
+    }
+};
+
+const guardar = (clave: string, valor: unknown) => {
+    try {
+        window.localStorage.setItem(clave, typeof valor === 'string' ? valor : JSON.stringify(valor));
+    } catch {
+        /* navegador en modo privado o sin espacio: la tienda sigue funcionando */
+    }
+};
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
     const [products, setProducts] = useState<Product[]>(seedProducts);
     const [orders, setOrders] = useState<Order[]>(seedOrders);
     const [customers, setCustomers] = useState<Customer[]>(seedCustomers);
     const [payments, setPayments] = useState<Payment[]>(seedPayments);
-    const [cart, setCart] = useState<CartLine[]>([]);
+    const [cart, setCart] = useState<CartLine[]>(leerCarrito);
     const [selectedSlug, setSelectedSlug] = useState<string>(seedProducts[0].slug);
     const [quickView, setQuickView] = useState<string | null>(null);
-    const [city, setCity] = useState('Sabaneta');
+    const [city, setCity] = useState<string>(leerCiudad);
     const [lastOrderId, setLastOrderId] = useState('');
 
     /* El catálogo publicado manda: precio, stock, disponibilidad y ofertas salen de la base. */
@@ -102,6 +138,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             .catch(() => undefined);
         return () => { cancelado = true; };
     }, []);
+
+    React.useEffect(() => { guardar(CARRITO_KEY, cart); }, [cart]);
+    React.useEffect(() => { guardar(CIUDAD_KEY, city); }, [city]);
+
+    /* Si un producto guardado deja de estar publicado, sale del carrito en vez de quedar en $ 0. */
+    React.useEffect(() => {
+        setCart((actual) => {
+            const limpio = actual.filter((linea) => products.some((producto) => producto.slug === linea.slug));
+            return limpio.length === actual.length ? actual : limpio;
+        });
+    }, [products]);
 
     const addToCart = (slug: string, qty = 1) => {
         setCart((current) => {
