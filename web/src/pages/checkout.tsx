@@ -256,6 +256,7 @@ export function OrderView({ id, saved, savedError }: { id: string; saved?: Saved
                     <p><StatusPill status={order.status} /></p>
                     <p className="choco-note">Factura {saved?.factura ?? order.invoice} · Pago {payment ? payment.ref : order.paymentRef}</p>
                     {saved ? <p className="choco-note">Guardado en la base de datos</p> : null}
+                    {!saved && !savedError ? <p className="choco-note">Guardando el pedido en la base…</p> : null}
                     {savedError ? <p className="choco-error">{savedError}</p> : null}
                 </div>
                 <div>
