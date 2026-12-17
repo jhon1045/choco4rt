@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
-import { BenefitsStrip, HeroCarousel } from './hero';
+import { CategoryStrip, HeroBanner, TrustBar } from './hero';
 import cajaX10 from '../photos/caja-x10.jpg';
 import flor from '../photos/flor-combinada.jpg';
 import logo from '../photos/logo.jpg';
@@ -38,34 +38,28 @@ export function ProductTile({ product }: { product: Product }) {
 
 export function Home() {
     const { products } = useStore();
-    const featured = products.filter((product) => product.featured).slice(0, 4);
+    const featured = products.filter((product) => product.featured).slice(0, 10);
+    const shown = featured.length ? featured : products.slice(0, 10);
     return <>
-        <HeroCarousel />
+        <HeroBanner />
 
-        <section className="choco-hero">
-            <div className="choco-hero-copy">
-                <p className="choco-eyebrow">choco4RT, arte y chocolate</p>
-                <h1 className="choco-display">Transformamos tus sentimientos en chocolate.</h1>
-                <p className="choco-lede">Corazones, rosas, fresas y cajas armadas a tu gusto. Escoges el detalle, lo pagas en línea y lo recibes en tu puerta.</p>
-                <div className="choco-actions">
-                    <Link to="/tienda" className="choco-btn is-primary">Ver la tienda</Link>
-                    <a className="choco-btn" href={WHATSAPP} target="_blank" rel="noreferrer">Armar mi caja</a>
-                </div>
-            </div>
-        </section>
+        <TrustBar />
 
-        <BenefitsStrip />
+        <CategoryStrip categories={Array.from(new Set(products.map((product) => product.category)))} />
 
-        <section className="choco-section">
-            <div className="choco-section-head">
+        <section className="choco-section" id="catalogo">
+            <div className="choco-section-head is-left">
                 <div>
-                    <p className="choco-eyebrow">Lo más pedido</p>
                     <h2 className="choco-h2">Los favoritos de la temporada</h2>
+                    <p className="choco-body">Precios directos del taller en Sabaneta · Envío gratis desde {money(120000)}</p>
                 </div>
-                <Link to="/tienda" className="choco-link">Ver toda la tienda</Link>
+                <span className="choco-count">{products.length} productos</span>
             </div>
             <div className="choco-grid">
-                {featured.map((product) => <ProductTile key={product.slug} product={product} />)}
+                {shown.map((product) => <ProductTile key={product.slug} product={product} />)}
+            </div>
+            <div className="choco-section-foot">
+                <Link to="/tienda" className="choco-btn">Ver todo el catálogo</Link>
             </div>
         </section>
 
@@ -75,37 +69,13 @@ export function Home() {
                 <img src={flor} alt="Flor de chocolate combinado" loading="lazy" decoding="async" />
             </div>
             <div className="choco-band-copy">
-                <p className="choco-eyebrow">Cajas personalizadas</p>
-                <h2 className="choco-h2">Una caja con tu mensaje</h2>
-                <p className="choco-body">Eliges los chocolates, el color del lazo y la tarjeta. Te la armamos en 24 horas y la entregamos lista para regalar.</p>
-                <ul className="choco-list">
-                    <li>Diez o veinte chocolates a elección</li>
-                    <li>Tarjeta con tu mensaje escrito a mano</li>
-                    <li>Para cumpleaños, amor y amistad y fechas de empresa</li>
-                </ul>
-                <a className="choco-btn is-primary" href={WHATSAPP} target="_blank" rel="noreferrer">Pedir mi caja por WhatsApp</a>
-            </div>
-        </section>
-
-        <section className="choco-section">
-            <p className="choco-eyebrow">Cómo comprar</p>
-            <h2 className="choco-h2">Tres pasos y listo</h2>
-            <div className="choco-steps">
-                <div className="choco-step">
-                    <span className="choco-step-num">1</span>
-                    <p className="choco-step-title">Elige tus chocolates</p>
-                    <p className="choco-body">Del catálogo o armando una caja a tu gusto por WhatsApp.</p>
-                </div>
-                <div className="choco-step">
-                    <span className="choco-step-num">2</span>
-                    <p className="choco-step-title">Paga en línea</p>
-                    <p className="choco-body">Tarjeta, Nequi o contraentrega. El pago se confirma al instante.</p>
-                </div>
-                <div className="choco-step">
-                    <span className="choco-step-num">3</span>
-                    <p className="choco-step-title">Recibe en tu casa</p>
-                    <p className="choco-body">Sabaneta, Envigado, Itagüí, La Estrella y Medellín. También puedes recoger.</p>
-                </div>
+                <p className="choco-eyebrow">Cajas personalizadas en 24 horas</p>
+                <h2 className="choco-h2">Arma una caja con tu mensaje y color de lazo</h2>
+                <p className="choco-body">Escoge entre 10 o 20 chocolates artesanales, elige el color del lazo y dinos qué escribir a mano en la tarjeta. Ideal para cumpleaños, amor y amistad o fechas de empresa.</p>
+                <a className="choco-btn is-primary" href={WHATSAPP} target="_blank" rel="noreferrer">
+                    <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+                    Pedir mi caja por WhatsApp 313 764 6630
+                </a>
             </div>
         </section>
 
@@ -113,22 +83,18 @@ export function Home() {
             <img src={logo} alt="Logo de choco4RT" className="choco-about-mark" loading="lazy" decoding="async" />
             <div>
                 <h2 className="choco-h2">Un taller de chocolate en Sabaneta</h2>
-                <p className="choco-body">Hacemos corazones, flores, fresas y bombones a mano, uno por uno. Cada caja sale del taller con el nombre de quien la recibe y el mensaje que quieres dejar.</p>
-                <p className="choco-body">Trabajamos con pedido anticipado para que el chocolate llegue fresco y bien presentado.</p>
+                <p className="choco-body">Hacemos corazones, flores, fresas y bombones a mano, uno por uno. Cada caja sale del taller con el nombre de quien la recibe y el mensaje que quieres dejar. Trabajamos con pedido anticipado para que el chocolate llegue fresco y bien presentado.</p>
             </div>
-        </section>
-
-        <section className="choco-cta">
-            <h2 className="choco-h2">¿Tienes una fecha especial?</h2>
-            <p className="choco-body">Cuéntanos qué necesitas y te armamos la caja. Contestamos por WhatsApp el mismo día.</p>
-            <a className="choco-btn is-primary" href={WHATSAPP} target="_blank" rel="noreferrer">Escribir a 313 764 6630</a>
         </section>
     </>;
 }
 
 export function Shop() {
     const { products } = useStore();
-    const [filter, setFilter] = React.useState('Todos');
+    const [params] = useSearchParams();
+    const fromUrl = params.get('cat') ?? 'Todos';
+    const [filter, setFilter] = React.useState(fromUrl);
+    React.useEffect(() => { setFilter(params.get('cat') ?? 'Todos'); }, [params]);
     const categories = ['Todos', ...Array.from(new Set(products.map((product) => product.category)))];
     const visible = filter === 'Todos' ? products : products.filter((product) => product.category === filter);
     return <>
