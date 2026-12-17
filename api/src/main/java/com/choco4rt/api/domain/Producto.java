@@ -30,6 +30,14 @@ public class Producto {
     @Column(nullable = false)
     private Boolean activo;
 
+    /** Precio anterior real, solo cuando hay una oferta vigente. */
+    @Column(name = "precio_anterior")
+    private Integer precioAnterior;
+
+    /** Fecha y hora reales de cierre de la oferta. */
+    @Column(name = "oferta_hasta")
+    private Instant ofertaHasta;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 

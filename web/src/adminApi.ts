@@ -111,6 +111,8 @@ export type AdminProducto = {
     precio: number;
     stock: number;
     activo: boolean;
+    precioAnterior?: number | null;
+    ofertaHasta?: string | null;
 };
 
 export type AdminCliente = {
@@ -138,7 +140,7 @@ export const getProductos = () => call<AdminProducto[]>('/api/admin/productos');
 export const getClientes = () => call<AdminCliente[]>('/api/admin/clientes');
 export const getIntegraciones = () => call<AdminIntegracion>('/api/admin/integraciones');
 
-export const guardarProducto = (slug: string, cambios: { precio: number; stock: number; activo: boolean }) =>
+export const guardarProducto = (slug: string, cambios: { precio: number; stock: number; activo: boolean; precioAnterior: number | null; ofertaHasta: string | null }) =>
     call<AdminProducto>(`/api/admin/productos/${encodeURIComponent(slug)}`, {
         method: 'PATCH',
         body: JSON.stringify(cambios),

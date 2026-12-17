@@ -12,6 +12,7 @@ import {
     type PaymentMethod,
     type Product,
 } from './data';
+import { api } from './config';
 
 export type CartLine = { slug: string; qty: number };
 
@@ -70,6 +71,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const [selectedSlug, setSelectedSlug] = useState<string>(seedProducts[0].slug);
     const [city, setCity] = useState('Sabaneta');
     const [lastOrderId, setLastOrderId] = useState('');
+
+    /* El catálogo publicado manda: precio, stock, disponibilidad y ofertas salen de la base. */
+    React.useEffect(() => {
+        if (!api.enabled || !api.baseUrl) return;
+        let cancelado = false;
+        fetch(`${api.baseUrl}/api/productos`)
+            .then((response) => (response.ok ? response.json() : []))
+            .then((rows: { slug: string; precio?: number; stock?: number; activo?: boolean; precioAnterior?: number | null; ofertaHasta?: string | null }[]) => {
+                if (cancelado || !Array.isArray(rows) || !rows.length) return;
+                setProducts((actuales) => actuales
+                    .map((producto) => {
+                        const fila = rows.find((row) => row.slug === producto.slug);
+                        if (!fila) return producto;
+                        return {
+                            ...producto,
+                            price: typeof fila.precio === 'number' ? fila.precio : producto.price,
+                            stock: typeof fila.stock === 'number' ? fila.stock : producto.stock,
+                            active: typeof fila.activo === 'boolean' ? fila.activo : producto.active,
+                            previousPrice: fila.precioAnterior ?? undefined,
+                            offerEndsAt: fila.ofertaHasta ?? undefined,
+                        };
+                    })
+                    .filter((producto) => producto.active));
+            })
+            .catch(() => undefined);
+        return () => { cancelado = true; };
+    }, []);
 
     const addToCart = (slug: string, qty = 1) => {
         setCart((current) => {

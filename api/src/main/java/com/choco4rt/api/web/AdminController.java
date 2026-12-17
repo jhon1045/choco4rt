@@ -91,6 +91,20 @@ public class AdminController {
         return Map.of("numero", numero, "estado", request.estado());
     }
 
+    /** Una oferta solo existe si el precio anterior es mayor y la fecha de cierre es futura. */
+    private void validarOferta(Integer precio, Integer precioAnterior, java.time.Instant ofertaHasta) {
+        if (precioAnterior == null && ofertaHasta == null) return;
+        if (precioAnterior == null || ofertaHasta == null) {
+            throw new IllegalArgumentException("Para publicar una oferta hacen falta el precio anterior y la fecha de cierre");
+        }
+        if (precioAnterior <= precio) {
+            throw new IllegalArgumentException("El precio anterior tiene que ser mayor que el precio actual");
+        }
+        if (!ofertaHasta.isAfter(java.time.Instant.now())) {
+            throw new IllegalArgumentException("La fecha de cierre de la oferta tiene que ser futura");
+        }
+    }
+
     @GetMapping("/productos")
     public List<Producto> productos() {
         return productos.findAll();
@@ -124,9 +138,12 @@ public class AdminController {
     public Producto actualizarProducto(@PathVariable String slug, @Valid @RequestBody ProductoRequest request) {
         Producto producto = productos.findBySlug(slug)
                 .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+        validarOferta(request.precio(), request.precioAnterior(), request.ofertaHasta());
         producto.setPrecio(request.precio());
         producto.setStock(request.stock());
         producto.setActivo(request.activo());
+        producto.setPrecioAnterior(request.precioAnterior());
+        producto.setOfertaHasta(request.ofertaHasta());
         return producto;
     }
 

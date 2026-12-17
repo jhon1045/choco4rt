@@ -493,3 +493,11 @@
     .choco-top-link .material-symbols-outlined { font-size: 17px; }
     .choco-catrow-pill { height: 40px; }
 }
+
+/* Oferta relámpago en el panel: campos de precio anterior y fecha de cierre. */
+.choco-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-bottom: 1px solid var(--ds-hairline); background: var(--ds-raised); font-size: 12px; }
+.choco-offer-title { font-weight: 600; color: var(--ds-ink-2); }
+.choco-offer-on { color: var(--ds-teal); margin-left: 4px; }
+.choco-offer-off { color: var(--ds-ink-3); margin-left: 4px; }
+.choco-offer-field { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-ink-3); }
+.choco-offer-field .choco-input.is-inline { width: 150px; }

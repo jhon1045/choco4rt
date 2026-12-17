@@ -52,7 +52,7 @@ export const seedProducts: Product[] = [
         ],
         stock: 8,
         active: true,
-        badge: 'Más vendido',
+        badge: 'Hecho a mano',
         featured: true,
     },
     {
@@ -118,7 +118,7 @@ export const seedProducts: Product[] = [
         ],
         stock: 5,
         active: true,
-        badge: 'Nuevo',
+        badge: 'Personalizable',
         featured: true,
     },
     {
@@ -260,7 +260,7 @@ export const seedProducts: Product[] = [
         ],
         stock: 6,
         active: true,
-        badge: 'Nuevo',
+        badge: 'Personalizable',
     },
     {
         slug: 'caja-surtida-x16',

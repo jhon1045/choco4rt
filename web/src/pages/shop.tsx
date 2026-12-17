@@ -4,7 +4,6 @@ import { money, type Product } from '../data';
 import { useStore } from '../store';
 import { Qty } from '../ui';
 import { DealsStrip, HeroBanner, TrustBar } from './hero';
-import logo from '../photos/logo.jpg';
 
 const WHATSAPP = 'https://wa.me/573137646630?text=Hola%20choco4RT%2C%20quiero%20una%20caja%20personalizada';
 
@@ -80,13 +79,6 @@ export function Home() {
             </div>
         </section>
 
-        <section className="choco-about" id="nosotros">
-            <img src={logo} alt="Logo de choco4RT" className="choco-about-mark" loading="lazy" decoding="async" />
-            <div>
-                <h2 className="choco-h2">Un taller de chocolate en Sabaneta</h2>
-                <p className="choco-body">Hacemos corazones, flores, fresas y bombones a mano, uno por uno. Cada caja sale del taller con el nombre de quien la recibe y el mensaje que quieres dejar. Trabajamos con pedido anticipado para que el chocolate llegue fresco y bien presentado.</p>
-            </div>
-        </section>
     </>;
 }
 

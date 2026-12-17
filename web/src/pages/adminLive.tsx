@@ -257,14 +257,34 @@ export function AdminPaymentsLive() {
     </AdminLayout>;
 }
 
+function aInputLocal(iso: string | null | undefined) {
+    if (!iso) return '';
+    const fecha = new Date(iso);
+    if (Number.isNaN(fecha.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}T${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+}
+
 function ProductoFila({ producto, onSaved }: { producto: AdminProducto; onSaved: () => void }) {
     const [precio, setPrecio] = React.useState(String(producto.precio));
     const [stock, setStock] = React.useState(String(producto.stock));
     const [activo, setActivo] = React.useState(producto.activo);
+    const [precioAnterior, setPrecioAnterior] = React.useState(producto.precioAnterior ? String(producto.precioAnterior) : '');
+    const [ofertaHasta, setOfertaHasta] = React.useState(aInputLocal(producto.ofertaHasta));
     const [estado, setEstado] = React.useState<'listo' | 'guardando' | 'guardado' | 'error'>('listo');
     const [error, setError] = React.useState('');
 
-    const guardar = async (cambios: { precio: number; stock: number; activo: boolean }) => {
+    const numero = (valor: string) => Number(valor.replace(/[^0-9]/g, '')) || 0;
+
+    /* La oferta solo viaja al backend si está completa y vigente. */
+    const ofertaVigente = () => {
+        if (!precioAnterior || !ofertaHasta) return { precioAnterior: null, ofertaHasta: null };
+        const fecha = new Date(ofertaHasta);
+        if (Number.isNaN(fecha.getTime()) || fecha.getTime() <= Date.now()) return { precioAnterior: null, ofertaHasta: null };
+        return { precioAnterior: numero(precioAnterior), ofertaHasta: fecha.toISOString() };
+    };
+
+    const guardar = async (cambios: { precio: number; stock: number; activo: boolean; precioAnterior: number | null; ofertaHasta: string | null }) => {
         setEstado('guardando');
         setError('');
         try {
@@ -278,56 +298,100 @@ function ProductoFila({ producto, onSaved }: { producto: AdminProducto; onSaved:
         }
     };
 
-    const numero = (valor: string) => Number(valor.replace(/[^0-9]/g, '')) || 0;
+    const base = () => ({ precio: numero(precio), stock: numero(stock), activo, ...ofertaVigente() });
 
-    return <div className="choco-row" style={{ ['--cols' as string]: '2fr 1fr 1fr 1.2fr 0.9fr' }}>
-        <span data-label="Producto">{producto.nombre}</span>
-        <span data-label="Categoría">{producto.categoria}</span>
-        <span data-label="Precio">
-            <input
-                className="choco-input is-inline"
-                type="number"
-                min={0}
-                step={500}
-                value={precio}
-                onChange={(event) => setPrecio(event.target.value)}
-                onBlur={() => {
-                    const nuevo = numero(precio);
-                    setPrecio(String(nuevo));
-                    if (nuevo !== producto.precio) void guardar({ precio: nuevo, stock: numero(stock), activo });
-                }}
-                aria-label={`Precio de ${producto.nombre}`}
-            />
-        </span>
-        <span data-label="Stock" className="choco-stock">
-            <button type="button" aria-label="Restar stock" onClick={() => {
-                const nuevo = Math.max(0, numero(stock) - 1);
-                setStock(String(nuevo));
-                void guardar({ precio: numero(precio), stock: nuevo, activo });
-            }}>−</button>
-            <span>{numero(stock)}</span>
-            <button type="button" aria-label="Sumar stock" onClick={() => {
-                const nuevo = numero(stock) + 1;
-                setStock(String(nuevo));
-                void guardar({ precio: numero(precio), stock: nuevo, activo });
-            }}>+</button>
-        </span>
-        <span data-label="Activo">
-            <button
-                type="button"
-                className={`choco-toggle${activo ? ' is-on' : ''}`}
-                aria-pressed={activo}
-                onClick={() => {
-                    const nuevo = !activo;
-                    setActivo(nuevo);
-                    void guardar({ precio: numero(precio), stock: numero(stock), activo: nuevo });
-                }}
-            >{activo ? 'Sí' : 'No'}</button>
-            {estado === 'guardando' ? <span className="choco-code"> guardando…</span> : null}
-            {estado === 'guardado' ? <span className="choco-code"> guardado</span> : null}
-            {estado === 'error' ? <span className="choco-error"> {error}</span> : null}
-        </span>
-    </div>;
+    const guardarOferta = () => {
+        const precioNuevo = numero(precio);
+        if (!precioAnterior && !ofertaHasta) {
+            void guardar({ precio: precioNuevo, stock: numero(stock), activo, precioAnterior: null, ofertaHasta: null });
+            return;
+        }
+        if (!precioAnterior || !ofertaHasta) {
+            setEstado('error');
+            setError('Para la oferta hacen falta el precio anterior y la fecha de cierre');
+            return;
+        }
+        if (numero(precioAnterior) <= precioNuevo) {
+            setEstado('error');
+            setError('El precio anterior tiene que ser mayor que el precio actual');
+            return;
+        }
+        const fecha = new Date(ofertaHasta);
+        if (Number.isNaN(fecha.getTime()) || fecha.getTime() <= Date.now()) {
+            setEstado('error');
+            setError('La fecha de cierre tiene que ser futura');
+            return;
+        }
+        void guardar({ precio: precioNuevo, stock: numero(stock), activo, precioAnterior: numero(precioAnterior), ofertaHasta: fecha.toISOString() });
+    };
+
+    const ofertaActiva = Boolean(precioAnterior && ofertaHasta && new Date(ofertaHasta).getTime() > Date.now() && numero(precioAnterior) > numero(precio));
+
+    return <>
+        <div className="choco-row" style={{ ['--cols' as string]: '2fr 1fr 1fr 1.2fr 0.9fr' }}>
+            <span data-label="Producto">{producto.nombre}</span>
+            <span data-label="Categoría">{producto.categoria}</span>
+            <span data-label="Precio">
+                <input
+                    className="choco-input is-inline"
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={precio}
+                    onChange={(event) => setPrecio(event.target.value)}
+                    onBlur={() => {
+                        const nuevo = numero(precio);
+                        setPrecio(String(nuevo));
+                        if (nuevo !== producto.precio) void guardar({ ...base(), precio: nuevo });
+                    }}
+                    aria-label={`Precio de ${producto.nombre}`}
+                />
+            </span>
+            <span data-label="Stock" className="choco-stock">
+                <button type="button" aria-label="Restar stock" onClick={() => {
+                    const nuevo = Math.max(0, numero(stock) - 1);
+                    setStock(String(nuevo));
+                    void guardar({ ...base(), stock: nuevo });
+                }}>−</button>
+                <span>{numero(stock)}</span>
+                <button type="button" aria-label="Sumar stock" onClick={() => {
+                    const nuevo = numero(stock) + 1;
+                    setStock(String(nuevo));
+                    void guardar({ ...base(), stock: nuevo });
+                }}>+</button>
+            </span>
+            <span data-label="Activo">
+                <button
+                    type="button"
+                    className={`choco-toggle${activo ? ' is-on' : ''}`}
+                    aria-pressed={activo}
+                    onClick={() => {
+                        const nuevo = !activo;
+                        setActivo(nuevo);
+                        void guardar({ ...base(), activo: nuevo });
+                    }}
+                >{activo ? 'Sí' : 'No'}</button>
+                {estado === 'guardando' ? <span className="choco-code"> guardando…</span> : null}
+                {estado === 'guardado' ? <span className="choco-code"> guardado</span> : null}
+            </span>
+        </div>
+        <div className="choco-offer">
+            <span className="choco-offer-title">Oferta relámpago {ofertaActiva ? <b className="choco-offer-on">activa</b> : <b className="choco-offer-off">apagada</b>}</span>
+            <label className="choco-offer-field">
+                <span>Precio anterior</span>
+                <input className="choco-input is-inline" type="number" min={0} step={500} value={precioAnterior} placeholder="Sin oferta"
+                    onChange={(event) => setPrecioAnterior(event.target.value)} aria-label={`Precio anterior de ${producto.nombre}`} />
+            </label>
+            <label className="choco-offer-field">
+                <span>Cierra el</span>
+                <input className="choco-input is-inline" type="datetime-local" value={ofertaHasta}
+                    onChange={(event) => setOfertaHasta(event.target.value)} aria-label={`Fecha de cierre de la oferta de ${producto.nombre}`} />
+            </label>
+            <button type="button" className="choco-btn is-small" onClick={guardarOferta}>Guardar oferta</button>
+            {precioAnterior || ofertaHasta ? <button type="button" className="choco-link" onClick={() => { setPrecioAnterior(''); setOfertaHasta(''); void guardar({ precio: numero(precio), stock: numero(stock), activo, precioAnterior: null, ofertaHasta: null }); }}>Quitar</button> : null}
+            {estado === 'error' ? <span className="choco-error">{error}</span> : null}
+        </div>
+    </>;
 }
 
 export function AdminProductsLive() {
