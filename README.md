@@ -13,35 +13,45 @@ Tienda en línea y panel de administración de **choco4RT**, chocolatería artes
 
 ## Capturas
 
-Tomadas del sitio en vivo.
+Tomadas del sitio en vivo el 17 de diciembre de 2026.
 
 ![Portada en escritorio](docs/capturas/01-tienda-escritorio.jpg)
 
-| Catálogo | Carrito |
+| Catálogo | Carrito en escritorio |
 | --- | --- |
 | ![Catálogo](docs/capturas/03-catalogo.jpg) | ![Carrito](docs/capturas/04-carrito.jpg) |
 
-| Portada en celular | Login del panel |
+| Portada en celular | Carrito en celular |
 | --- | --- |
-| ![Portada en celular](docs/capturas/02-tienda-celular.jpg) | ![Login del panel](docs/capturas/05-panel-login.jpg) |
+| ![Portada en celular](docs/capturas/02-tienda-celular.jpg) | ![Carrito en celular](docs/capturas/08-carrito-celular.jpg) |
 
 ![Bloque de cajas personalizadas](docs/capturas/06-bloque-cajas-personalizadas.jpg)
+
+| Login del panel | Panel: resumen operativo |
+| --- | --- |
+| ![Login del panel](docs/capturas/05-panel-login.jpg) | ![Panel del administrador](docs/capturas/07-panel-escritorio.jpg) |
 
 ## Qué incluye
 
 **Tienda**
 
-- Portada con banner, franja de beneficios, favoritos de la temporada (15 productos en 3 filas de 5 en escritorio) y bloque de cajas personalizadas con enlace directo a WhatsApp.
+- Portada con banner, franja de beneficios, favoritos de la temporada (15 productos publicados, en 3 filas de 5 en escritorio) y bloque de cajas personalizadas con enlace directo a WhatsApp.
+- El catálogo sale de la base de datos: los productos que se crean desde el panel aparecen en la tienda con su precio y su stock, sin tocar código.
 - Catálogo con buscador y filtros por categoría, y ficha de producto en ventana modal.
 - Carrito real: cantidades, quitar líneas, selector de ciudad de entrega, envío gratis desde $ 120.000, resumen con subtotal, envío y total.
+- Carrito en el celular con su propio diseño: sin el encabezado de la tienda, lista a todo el ancho con un margen de 12 px a cada lado, sugerencia de compra en una sola línea y una única barra fija abajo con el total y el botón **Finalizar pedido**.
+- En escritorio el resumen del pedido queda fijo dentro de su columna al hacer scroll, sin taparse con el resto del contenido.
 - Checkout con datos del cliente, dirección, método de pago y confirmación con factura.
 - Diseño responsive propio, sin plantilla: escritorio, tablet y celular.
 
 **Panel de administración** (`/admin`, protegido con JWT)
 
+- Barra lateral en escritorio y cabecera con barra inferior en el celular.
+- Resumen operativo con cuatro indicadores calculados desde la base de datos: Pedidos hoy, Ventas del día, Por despachar y Stock bajo, más los pedidos recientes y los cinco productos con menos stock.
 - Pedidos: listado, detalle y cambio de estado.
-- Productos: precio, stock, activo, precio anterior y fecha de cierre de la oferta.
-- Facturas, pagos, clientes, resumen del negocio e integraciones.
+- Precios e inventario: precio, stock, activo, precio anterior y fecha de cierre de la oferta.
+- **Nuevo producto** (botón en la versión de escritorio): formulario que guarda en la base con `POST /api/admin/productos`. Pide nombre, categoría, precio, stock, foto elegida entre las fotos reales del catálogo y si se publica en la tienda; al crearlo aparece de una vez en el catálogo.
+- Clientes, facturas, pagos, base de datos e integraciones.
 
 **API**
 
@@ -180,7 +190,7 @@ Todas las rutas devuelven JSON. Las de administración piden `Authorization: Bea
 | GET | `/api/admin/pedidos` | JWT, rol ADMIN |
 | PATCH | `/api/admin/pedidos/{numero}/estado` | JWT, rol ADMIN |
 | GET | `/api/admin/productos` | JWT, rol ADMIN |
-| POST | `/api/admin/productos` | JWT, rol ADMIN |
+| POST | `/api/admin/productos` | JWT, rol ADMIN, crea producto desde el panel |
 | PATCH | `/api/admin/productos/{slug}` | JWT, rol ADMIN |
 | GET | `/api/admin/facturas` | JWT, rol ADMIN |
 | GET | `/api/admin/pagos` | JWT, rol ADMIN |
@@ -220,6 +230,8 @@ Lo que falta o está en modo de prueba:
 - **Datos de ejemplo.** Los precios, pesos, costos de envío y el NIT de la factura son de referencia; el perfil de la marca no publica precios. Se cargan los reales desde el panel.
 - **Factura sin validez fiscal.** No es factura electrónica ni está radicada ante la DIAN.
 - **Pedidos de prueba.** Los pedidos CH-1005 a CH-1008 son pruebas de la integración y siguen en la base.
+- **Productos de prueba.** Tres productos creados para probar el panel (`prueba-panel`, `prueba-panel-2` y `caja-de-prueba-del-panel-3`) siguen en la base, apagados: no se ven en la tienda ni cuentan como stock.
+- **Nuevo producto solo en escritorio.** En el celular el botón todavía no aparece; el formulario existe, falta el acceso desde la barra inferior.
 - **Cambio de contraseña del panel.** Se hace por la variable `ADMIN_PASSWORD_HASH`; no hay pantalla de autoservicio.
 
 ## Créditos
