@@ -7,32 +7,71 @@ import { paymentConfig, storeConfig } from '../config';
 
 const STATUSES: OrderStatus[] = ['Pendiente', 'Pagado', 'Alistando', 'Enviado', 'Entregado', 'Cancelado'];
 
-const tabs = [
-    { to: '/admin', label: 'Resumen', key: 'resumen' },
-    { to: '/admin/pedidos', label: 'Pedidos', key: 'pedidos' },
-    { to: '/admin/productos', label: 'Productos', key: 'productos' },
-    { to: '/admin/clientes', label: 'Clientes', key: 'clientes' },
-    { to: '/admin/facturas', label: 'Facturas', key: 'facturas' },
-    { to: '/admin/pagos', label: 'Pagos', key: 'pagos' },
-    { to: '/admin/datos', label: 'Base de datos', key: 'datos' },
-    { to: '/admin/integraciones', label: 'Integraciones', key: 'integraciones' },
+const secciones = [
+    { to: '/admin', label: 'Resumen', short: 'Resumen', icon: 'dashboard', key: 'resumen' },
+    { to: '/admin/pedidos', label: 'Pedidos', short: 'Pedidos', icon: 'receipt_long', key: 'pedidos' },
+    { to: '/admin/productos', label: 'Precios e inventario', short: 'Inventario', icon: 'inventory_2', key: 'productos' },
+    { to: '/admin/clientes', label: 'Clientes', short: 'Clientes', icon: 'group', key: 'clientes' },
+    { to: '/admin/facturas', label: 'Facturas', short: 'Facturas', icon: 'description', key: 'facturas' },
+    { to: '/admin/pagos', label: 'Pagos', short: 'Pagos', icon: 'payments', key: 'pagos' },
+    { to: '/admin/datos', label: 'Base de datos', short: 'Datos', icon: 'database', key: 'datos' },
+    { to: '/admin/integraciones', label: 'Integraciones', short: 'Integraciones', icon: 'extension', key: 'integraciones' },
 ];
 
-export function AdminLayout({ active, title, subtitle, note, children }: { active: string; title: string; subtitle: string; note?: string; children: React.ReactNode }) {
-    return <div className="choco-admin">
-        <header className="choco-admin-head">
-            <div>
-                <p className="choco-eyebrow">Panel de administración</p>
-                <h1 className="choco-display is-page">{title}</h1>
-                <p className="choco-lede">{subtitle}</p>
+const tabbar = [secciones[0], secciones[1], secciones[2]];
+
+/** Estructura del panel: barra lateral en escritorio y cabecera + barra inferior en el celular. */
+export function AdminLayout({ active, title, subtitle, note, action, children }: { active: string; title: string; subtitle: string; note?: string; action?: React.ReactNode; children: React.ReactNode }) {
+    return <div className="adm">
+        <aside className="adm-side">
+            <div className="adm-side-top">
+                <div className="adm-brand">
+                    <span className="adm-brand-dot"><span className="material-symbols-outlined" aria-hidden="true">bakery_dining</span></span>
+                    <span className="adm-brand-text"><strong>choco4RT Admin</strong><em>Taller Sabaneta</em></span>
+                </div>
+                <nav className="adm-nav" aria-label="Secciones del panel">
+                    {secciones.map((seccion) => <Link key={seccion.key} to={seccion.to} className={'adm-navlink' + (active === seccion.key ? ' is-on' : '')}>
+                        <span className="material-symbols-outlined" aria-hidden="true">{seccion.icon}</span>
+                        <span>{seccion.label}</span>
+                    </Link>)}
+                </nav>
             </div>
-            <Link to="/" className="choco-btn">Ver la tienda</Link>
+            <Link to="/" className="adm-store">
+                <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
+                <span>Ver tienda pública</span>
+            </Link>
+        </aside>
+
+        <header className="adm-mobhead">
+            <div className="adm-brand">
+                <span className="adm-brand-dot"><span className="material-symbols-outlined" aria-hidden="true">bakery_dining</span></span>
+                <span className="adm-brand-text"><strong>choco4RT Admin</strong><em>Taller Sabaneta</em></span>
+            </div>
+            <Link to="/" className="adm-mobstore">Ver tienda</Link>
         </header>
-        <nav className="choco-admin-nav" aria-label="Secciones del panel">
-            {tabs.map((tab) => <Link key={tab.key} to={tab.to} className={`choco-chip${active === tab.key ? ' is-on' : ''}`}>{tab.label}</Link>)}
+
+        <main className="adm-workspace">
+            <header className="adm-head">
+                <div>
+                    <h1 className="adm-title">{title}</h1>
+                    <p className="adm-sub">{subtitle}</p>
+                </div>
+                {action}
+            </header>
+            {note ? <p className="adm-note">{note}</p> : null}
+            {children}
+        </main>
+
+        <nav className="adm-tabbar" aria-label="Navegación del panel">
+            {tabbar.map((seccion) => <Link key={seccion.key} to={seccion.to} className={active === seccion.key ? 'is-on' : undefined}>
+                <span className="material-symbols-outlined" aria-hidden="true">{seccion.icon}</span>
+                <span>{seccion.short}</span>
+            </Link>)}
+            <Link to="/">
+                <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
+                <span>Tienda</span>
+            </Link>
         </nav>
-        <p className="choco-admin-note">{note ?? 'Datos de ejemplo guardados en el navegador: esta sección todavía no lee la base de datos.'}</p>
-        {children}
     </div>;
 }
 

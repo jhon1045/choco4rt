@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { money } from '../data';
 import { StatusPill } from '../ui';
 import { AdminLayout } from './admin';
@@ -13,7 +13,6 @@ import {
     getPagos,
     getPedidos,
     getProductos,
-    getResumen,
     guardarProducto,
     type AdminCliente,
     type AdminFactura,
@@ -21,7 +20,6 @@ import {
     type AdminPago,
     type AdminPedido,
     type AdminProducto,
-    type AdminResumen,
 } from '../adminApi';
 
 const ESTADOS = ['pendiente', 'pagado', 'alistando', 'enviado', 'entregado', 'cancelado'];
@@ -73,23 +71,26 @@ function LoginPanel() {
         }
     };
 
-    return <section className="choco-card" style={{ maxWidth: 420, margin: '40px auto' }}>
-        <p className="choco-eyebrow">Panel de administración</p>
-        <h1 className="choco-display is-page">Entra con tu cuenta</h1>
-        <p className="choco-note">Solo el equipo de choco4RT. La sesión se guarda mientras la pestaña esté abierta.</p>
-        <form onSubmit={submit} className="choco-form-grid" style={{ gridTemplateColumns: '1fr' }}>
-            <div className="choco-field">
-                <label className="choco-field-label" htmlFor="admin-email">Correo</label>
-                <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+    return <div className="adm-login">
+        <section className="adm-login-card">
+            <div className="adm-brand">
+                <span className="adm-brand-dot"><span className="material-symbols-outlined" aria-hidden="true">bakery_dining</span></span>
+                <span className="adm-brand-text"><strong>choco4RT Admin</strong><em>Taller Sabaneta</em></span>
             </div>
-            <div className="choco-field">
-                <label className="choco-field-label" htmlFor="admin-password">Contraseña</label>
-                <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-            </div>
-            {error ? <p className="choco-error">{error}</p> : null}
-            <button type="submit" className="choco-btn is-primary is-block" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-        </form>
-    </section>;
+            <h1 className="adm-title">Entra con tu cuenta</h1>
+            <p className="adm-sub">Solo el equipo de choco4RT. La sesión se guarda mientras la pestaña esté abierta.</p>
+            <form onSubmit={submit} className="adm-login-form">
+                <label htmlFor="admin-email">Correo
+                    <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                </label>
+                <label htmlFor="admin-password">Contraseña
+                    <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                </label>
+                {error ? <p className="adm-login-error">{error}</p> : null}
+                <button type="submit" className="adm-action" disabled={busy} style={{ justifyContent: 'center', height: 44 }}>{busy ? 'Entrando…' : 'Entrar'}</button>
+            </form>
+        </section>
+    </div>;
 }
 
 /** Toda la sección /admin pasa por aquí: sin sesión válida no se ve nada. */
@@ -111,39 +112,134 @@ function Aviso({ loading, error, vacio }: { loading: boolean; error: string; vac
     return null;
 }
 
+const mismoDia = (iso: string, ref: Date) => {
+    const dia = new Date(iso);
+    if (Number.isNaN(dia.getTime())) return false;
+    return dia.getFullYear() === ref.getFullYear() && dia.getMonth() === ref.getMonth() && dia.getDate() === ref.getDate();
+};
+
+/** Resumen corto de lo que lleva el pedido, tal como está guardado en la base. */
+const detallePedido = (pedido: AdminPedido) => {
+    const piezas = pedido.items.map((item) => `${item.cantidad > 1 ? item.cantidad + ' × ' : ''}${item.nombre}`);
+    return `${piezas.join(' + ')} · ${pedido.metodoPago}`;
+};
+
+/** Descuento vigente de un producto, o null si no tiene oferta activa. */
+const ofertaActiva = (producto: AdminProducto) => {
+    if (!producto.precioAnterior || producto.precioAnterior <= producto.precio) return null;
+    if (producto.ofertaHasta) {
+        const fin = new Date(producto.ofertaHasta);
+        if (!Number.isNaN(fin.getTime()) && fin.getTime() < Date.now()) return null;
+    }
+    return Math.round((1 - producto.precio / producto.precioAnterior) * 100);
+};
+
 export function AdminHomeLive() {
-    const resumen = useApi<AdminResumen>(getResumen);
     const pedidos = useApi<AdminPedido[]>(getPedidos);
-    const ultimos = (pedidos.data ?? []).slice(0, 5);
+    const productos = useApi<AdminProducto[]>(getProductos);
+    const lista = React.useMemo(
+        () => [...(pedidos.data ?? [])].sort((a, b) => (b.creadoEn ?? '').localeCompare(a.creadoEn ?? '')),
+        [pedidos.data],
+    );
+    const catalogo = productos.data ?? [];
+    const hoy = new Date();
+    const ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1);
+    const deHoy = lista.filter((pedido) => mismoDia(pedido.creadoEn, hoy));
+    const deAyer = lista.filter((pedido) => mismoDia(pedido.creadoEn, ayer));
+    const ventasHoy = deHoy.filter((pedido) => pedido.estado !== 'cancelado').reduce((sum, pedido) => sum + pedido.total, 0);
+    const nequiHoy = deHoy.filter((pedido) => /nequi/i.test(pedido.metodoPago)).length;
+    const otrosHoy = deHoy.length - nequiHoy;
+    const pendientes = lista.filter((pedido) => pedido.estado === 'pendiente' || pedido.estado === 'pagado').length;
+    const enTaller = lista.filter((pedido) => pedido.estado === 'alistando').length;
+    const porDespachar = pendientes + enTaller;
+    const bajos = catalogo.filter((producto) => producto.stock <= 5);
+    const recientes = lista.slice(0, 5);
+    const inventario = [...catalogo].sort((a, b) => a.stock - b.stock).slice(0, 5);
+    const cargando = pedidos.loading || productos.loading;
+    const error = pedidos.error || productos.error;
+    const diferencia = deHoy.length - deAyer.length;
+    const hoyTexto = hoy.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
+    const notaPedidos = !deHoy.length && !deAyer.length
+        ? 'sin pedidos registrados'
+        : diferencia === 0 ? 'igual que ayer' : `${diferencia > 0 ? '+' : ''}${diferencia} frente a ayer`;
+    const notaStock = bajos.length
+        ? bajos.slice(0, 2).map((producto) => producto.nombre).join(' y ')
+        : 'todo con stock suficiente';
+
+    const recargar = () => {
+        pedidos.reload();
+        productos.reload();
+    };
+
     return <AdminLayout
         active="resumen"
-        title="Resumen"
-        subtitle="Lo que está pasando en la tienda, leído de la base de datos."
-        note="Datos en vivo desde la base de datos de la tienda."
+        title="Gestión de pedidos e inventario"
+        subtitle={`Resumen operativo del taller en Sabaneta · ${hoyTexto}`}
+        action={<button type="button" className="adm-action" onClick={recargar} disabled={cargando}>
+            <span className="material-symbols-outlined" aria-hidden="true">refresh</span>
+            <span className="adm-action-text">Actualizar</span>
+        </button>}
     >
-        <Aviso loading={resumen.loading} error={resumen.error} />
-        {resumen.data ? <div className="choco-admin-two">
-            <div className="choco-kpi"><p className="choco-kpi-label">Ventas</p><p className="choco-kpi-value">{money(resumen.data.ventas)}</p><p className="choco-kpi-note">Sin contar pedidos cancelados</p></div>
-            <div className="choco-kpi"><p className="choco-kpi-label">Pedidos</p><p className="choco-kpi-value">{resumen.data.pedidos}</p><p className="choco-kpi-note">{resumen.data.porDespachar} por despachar</p></div>
-            <div className="choco-kpi"><p className="choco-kpi-label">Ticket promedio</p><p className="choco-kpi-value">{money(resumen.data.ticketPromedio)}</p></div>
-            <div className="choco-kpi"><p className="choco-kpi-label">Productos activos</p><p className="choco-kpi-value">{resumen.data.productos}</p></div>
-        </div> : null}
+        {cargando ? <p className="adm-note">Cargando desde la base de datos…</p> : null}
+        {error ? <p className="choco-error">{error}</p> : null}
 
-        <section className="choco-section">
-            <h2 className="choco-h2">Últimos pedidos</h2>
-            <Aviso loading={pedidos.loading} error={pedidos.error} vacio={ultimos.length === 0} />
-            {ultimos.length ? <div className="choco-table">
-                <div className="choco-row choco-row-head" style={{ ['--cols' as string]: '0.9fr 0.9fr 1.4fr 0.9fr 0.9fr' }}>
-                    <span>Pedido</span><span>Fecha</span><span>Cliente</span><span>Total</span><span>Estado</span>
-                </div>
-                {ultimos.map((pedido) => <div className="choco-row" key={pedido.numero} style={{ ['--cols' as string]: '0.9fr 0.9fr 1.4fr 0.9fr 0.9fr' }}>
-                    <span data-label="Pedido">{pedido.numero}</span>
-                    <span data-label="Fecha">{fecha(pedido.creadoEn)}</span>
-                    <span data-label="Cliente">{pedido.clienteNombre}</span>
-                    <span data-label="Total">{money(pedido.total)}</span>
-                    <span data-label="Estado"><StatusPill status={capitalizar(pedido.estado)} /></span>
+        <section className="adm-kpis">
+            <article className="adm-kpi">
+                <span className="adm-kpi-label">Pedidos hoy</span>
+                <span className="adm-kpi-value">{deHoy.length}</span>
+                <span className={'adm-kpi-note' + (diferencia > 0 ? ' is-good' : '')}>{notaPedidos}</span>
+            </article>
+            <article className="adm-kpi">
+                <span className="adm-kpi-label">Ventas del día</span>
+                <span className="adm-kpi-value is-accent">{money(ventasHoy)}</span>
+                <span className="adm-kpi-note">{deHoy.length ? `${nequiHoy} por Nequi · ${otrosHoy} otros` : 'todavía sin ventas hoy'}</span>
+            </article>
+            <article className="adm-kpi">
+                <span className="adm-kpi-label">Por despachar</span>
+                <span className="adm-kpi-value">{porDespachar}</span>
+                <span className="adm-kpi-note is-gold">{`${pendientes} pendientes · ${enTaller} en taller`}</span>
+            </article>
+            <article className="adm-kpi">
+                <span className="adm-kpi-label">Stock bajo</span>
+                <span className={'adm-kpi-value' + (bajos.length ? ' is-danger' : '')}>{bajos.length}</span>
+                <span className={'adm-kpi-note' + (bajos.length ? ' is-danger' : '')}>{notaStock}</span>
+            </article>
+        </section>
+
+        <section className="adm-card">
+            <div className="adm-card-head">
+                <h2 className="adm-card-title">Pedidos recientes</h2>
+                <Link to="/admin/pedidos" className="adm-card-link">Ver todos</Link>
+            </div>
+            {recientes.length ? <div className="adm-orders">
+                <div className="adm-orders-head"><span>Pedido</span><span>Cliente y zona</span><span>Detalle</span><span>Total</span><span>Estado</span></div>
+                {recientes.map((pedido) => <div className="adm-order" key={pedido.numero}>
+                    <span className="o-num">{pedido.numero}</span>
+                    <span className="o-pill"><StatusPill status={capitalizar(pedido.estado)} /></span>
+                    <span className="o-cli">{pedido.clienteNombre}{pedido.ciudad ? ` · ${pedido.ciudad}` : ''}</span>
+                    <span className="o-det">{detallePedido(pedido)}</span>
+                    <span className="o-tot">{money(pedido.total)}</span>
                 </div>)}
-            </div> : null}
+            </div> : <p className="adm-empty">Todavía no hay pedidos en la base de datos.</p>}
+        </section>
+
+        <section className="adm-card">
+            <div className="adm-card-head">
+                <h2 className="adm-card-title">Precios e inventario</h2>
+                <Link to="/admin/productos" className="adm-card-link">Editar</Link>
+            </div>
+            {inventario.length ? <div>
+                <div className="adm-inv-head"><span>Producto</span><span>Precio</span><span>Stock</span><span>Oferta</span></div>
+                {inventario.map((producto) => {
+                    const descuento = ofertaActiva(producto);
+                    return <div className="adm-inv" key={producto.slug}>
+                        <span className="i-nom">{producto.nombre}</span>
+                        <span className="i-precio">{money(producto.precio)}</span>
+                        <span className={'i-stock' + (producto.stock <= 5 ? ' is-low' : '')}>{producto.stock} en stock{producto.stock <= 5 ? ' (bajo)' : ''}</span>
+                        <span className={'i-oferta' + (descuento ? '' : ' is-off')}>{descuento ? `Activa (-${descuento}%)` : 'Sin oferta'}</span>
+                    </div>;
+                })}
+            </div> : <p className="adm-empty">Todavía no hay productos en la base de datos.</p>}
         </section>
     </AdminLayout>;
 }

@@ -11,6 +11,27 @@ import { AdminCustomersLive, AdminGate, AdminHomeLive, AdminIntegrationsLive, Ad
 
 export function App() {
     const { pathname } = useLocation();
+    const enAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+
+    // El panel tiene su propia estructura: nada del encabezado, la cinta ni el menú de la tienda.
+    if (enAdmin) {
+        return <StoreProvider>
+            <Routes>
+                <Route path="/admin" element={<AdminGate />}>
+                    <Route index element={<AdminHomeLive />} />
+                    <Route path="pedidos" element={<AdminOrdersLive />} />
+                    <Route path="productos" element={<AdminProductsLive />} />
+                    <Route path="clientes" element={<AdminCustomersLive />} />
+                    <Route path="facturas" element={<AdminInvoicesLive />} />
+                    <Route path="pagos" element={<AdminPaymentsLive />} />
+                    <Route path="datos" element={<AdminData />} />
+                    <Route path="integraciones" element={<AdminIntegrationsLive />} />
+                    <Route path="*" element={<AdminHomeLive />} />
+                </Route>
+            </Routes>
+        </StoreProvider>;
+    }
+
     return (
         <StoreProvider>
             {/* El encabezado va fuera de la columna para que sus franjas lleguen de borde a borde. */}
