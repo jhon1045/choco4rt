@@ -800,7 +800,7 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 
 .choco-cart-bar { display: none; }
 
-@media (max-width: 899px) {
+@media (max-width: 699px) {
     .choco-cart-back-text { display: none; }
     .choco-ship-tail { display: none; }
     .choco-cart-bar { display: flex; align-items: center; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #fff; border-top: 1px solid var(--ds-hairline); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
@@ -813,8 +813,7 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-bar-pay .material-symbols-outlined { font-size: 17px; }
 }
 
-@media (min-width: 900px) {
-    .choco-cart-page { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 700px) {
     .choco-cart-col { gap: 16px; }
     .choco-cart-head { gap: 8px; }
     .choco-cart-title { font-size: 26px; letter-spacing: -0.25px; }
@@ -853,12 +852,65 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-cart-pay { font-size: 15px; }
 .choco-cart-pay .material-symbols-outlined { font-size: 20px; }
 .choco-cart-line-off { font-size: 12px; }
-@media (max-width: 899px) {
+@media (max-width: 699px) {
     .choco-cart-bar-total strong { font-size: 19px; }
     .choco-cart-bar-pay { font-size: 15px; }
     .choco-cart-bar-pay .material-symbols-outlined { font-size: 19px; }
 }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
     .choco-cart-line-price { font-size: 20px; }
     .choco-cart-grand-value { font-size: 32px; }
 }
+
+/* Segundo escalón de lo rojo del carrito, pedido por el usuario. */
+.choco-cart-line-price { font-size: 18px; }
+.choco-cart-grand-value { font-size: 31px; }
+.choco-cart-row .is-off { font-size: 15px; }
+.choco-cart-pay { font-size: 16px; }
+.choco-cart-pay .material-symbols-outlined { font-size: 21px; }
+.choco-cart-line-off { font-size: 13px; }
+@media (max-width: 699px) {
+    .choco-cart-bar-total strong { font-size: 20px; }
+    .choco-cart-bar-pay { font-size: 16px; }
+    .choco-cart-bar-pay .material-symbols-outlined { font-size: 20px; }
+}
+@media (min-width: 700px) {
+    .choco-cart-line-price { font-size: 22px; }
+    .choco-cart-grand-value { font-size: 35px; }
+}
+
+/* Las dos columnas solo entran cuando el resumen tiene ancho real; antes, el resumen va debajo a todo el ancho. */
+@media (min-width: 1240px) {
+    .choco-cart-page { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .choco-cart-summary { position: sticky; top: 16px; }
+}
+/* La fila del título en una sola línea, con aire antes de la pastilla verde. */
+.choco-cart-head { flex-wrap: nowrap; }
+.choco-cart-secure { margin-left: auto; flex: none; }
+/* Métodos de pago en una sola línea. */
+.choco-cart-paymethods > div { flex-wrap: nowrap; }
+
+/* Entre 700 y 899px la fila del título va sin el texto "Seguir comprando" ni la barra, para que la pastilla verde no se pegue. */
+@media (min-width: 700px) and (max-width: 899px) {
+    .choco-cart-back-text { display: none; }
+    .choco-cart-slash { display: none; }
+}
+
+/* Grilla de productos: las tarjetas de la última fila se estiran y llenan el ancho, sin huecos a la derecha. */
+.choco-grid { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; }
+.choco-tile { flex: 1 1 calc((100% - 14px) / 2); min-width: 0; }
+@media (min-width: 560px) {
+    .choco-grid { gap: 12px; }
+    .choco-tile { flex-basis: calc((100% - 24px) / 3); }
+}
+@media (min-width: 700px) {
+    .choco-grid { gap: 16px; }
+    .choco-tile { flex-basis: calc((100% - 48px) / 4); }
+}
+@media (min-width: 1080px) {
+    .choco-grid { gap: 20px; }
+    .choco-tile { flex-basis: calc((100% - 80px) / 5); }
+}
+
+/* La foto de una tarjeta estirada no crece sin control: se recorta a lo alto y mantiene la proporción. */
+.choco-tile-photo img { max-height: 320px; }
