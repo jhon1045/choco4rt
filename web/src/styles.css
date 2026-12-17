@@ -896,21 +896,15 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-slash { display: none; }
 }
 
-/* Grilla de productos: las tarjetas de la última fila se estiran y llenan el ancho, sin huecos a la derecha. */
-.choco-grid { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; }
-.choco-tile { flex: 1 1 calc((100% - 14px) / 2); min-width: 0; }
-@media (min-width: 560px) {
-    .choco-grid { gap: 12px; }
-    .choco-tile { flex-basis: calc((100% - 24px) / 3); }
+/* Grilla de productos: todas las tarjetas del mismo tamaño, sin estirar. Las columnas cambian por ancho. */
+.choco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 14px; }
+.choco-tile { min-width: 0; }
+@media (min-width: 640px) {
+    .choco-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 }
-@media (min-width: 700px) {
-    .choco-grid { gap: 16px; }
-    .choco-tile { flex-basis: calc((100% - 48px) / 4); }
+@media (min-width: 768px) {
+    .choco-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 }
 @media (min-width: 1080px) {
-    .choco-grid { gap: 20px; }
-    .choco-tile { flex-basis: calc((100% - 80px) / 5); }
+    .choco-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 }
-
-/* La foto de una tarjeta estirada no crece sin control: se recorta a lo alto y mantiene la proporción. */
-.choco-tile-photo img { max-height: 320px; }
