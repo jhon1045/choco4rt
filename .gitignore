@@ -1,6 +1,17 @@
+# Dependencias
 node_modules/
+
+# Compilados
 dist/
 target/
+*.tsbuildinfo
+
+# Entorno y secretos
 .env
+.env.local
+.env.*.local
+
+# Sistema y registros
 *.log
 .DS_Store
+Thumbs.db
