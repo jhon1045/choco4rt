@@ -916,10 +916,24 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-tile-name { flex: 1 1 auto; }
 
 /* Franja de beneficios: en escritorio los cuatro en una sola línea, cada uno con su icono y dos líneas. */
+.choco-trust-title .is-corto { display: none; }
 @media (min-width: 768px) {
-    .choco-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; gap: 14px 18px; padding: 16px 18px; }
-    .choco-trust-item { align-items: flex-start; }
+    .choco-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; gap: 0 12px; padding: 14px 12px; }
+    .choco-trust-item { align-items: center; gap: 7px; }
+    .choco-trust-text { display: none; }
+    .choco-trust-icon { font-size: 18px; width: 18px; }
+    .choco-trust-title { font-size: 11px; line-height: 15px; white-space: nowrap; }
+    .choco-trust-title.has-corto .is-largo { display: none; }
+    .choco-trust-title.has-corto .is-corto { display: inline; }
+}
+@media (min-width: 1100px) {
+    .choco-trust { padding: 16px 18px; }
+    .choco-trust-item { align-items: flex-start; gap: 10px; }
     .choco-trust-text { display: block; }
+    .choco-trust-icon { font-size: 24px; width: 22px; }
+    .choco-trust-title { font-size: 14px; line-height: normal; white-space: normal; }
+    .choco-trust-title.has-corto .is-largo { display: inline; }
+    .choco-trust-title.has-corto .is-corto { display: none; }
 }
 @media (min-width: 1100px) {
     /* Cuatro columnas parejas: mismo ancho, mismo gap y todo alineado a la izquierda de su columna. */

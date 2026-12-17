@@ -27,7 +27,7 @@ export function HeroBanner() {
 
 const trust = [
     { icon: 'verified', tone: 'ok', title: 'Entrega en 24 horas', text: 'Sabaneta, Envigado, Itagüí y Medellín' },
-    { icon: 'local_shipping', tone: 'accent', title: `Envío gratis desde ${money(120000)}`, text: 'Recogida sin costo en el taller', soloEscritorio: true },
+    { icon: 'local_shipping', tone: 'accent', title: `Envío gratis desde ${money(120000)}`, short: `Envío gratis +${money(120000)}`, text: 'Recogida sin costo en el taller', soloEscritorio: true },
     { icon: 'payments', tone: 'gold', title: 'Nequi y contraentrega', text: 'Confirmación inmediata en línea' },
     { icon: 'edit_note', tone: 'cacao', title: 'Tarjeta escrita a mano', text: 'Incluida en cajas personalizadas', soloEscritorio: true },
 ];
@@ -37,7 +37,10 @@ export function TrustBar() {
         {trust.map((item) => <div className={`choco-trust-item${item.soloEscritorio ? ' is-solo-escritorio' : ''}`} key={item.title}>
             <span className={`material-symbols-outlined choco-trust-icon is-${item.tone}`} aria-hidden="true">{item.icon}</span>
             <div>
-                <p className="choco-trust-title">{item.title}</p>
+                <p className={`choco-trust-title${item.short ? ' has-corto' : ''}`}>
+                    <span className="is-largo">{item.title}</span>
+                    {item.short ? <span className="is-corto" aria-hidden="true">{item.short}</span> : null}
+                </p>
                 <p className="choco-trust-text">{item.text}</p>
             </div>
         </div>)}
