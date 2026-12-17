@@ -348,7 +348,7 @@
 .choco-banner-actions { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
 
 /* Franja de confianza: cuatro columnas con iconos. */
-.choco-trust { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 16px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: #fff; }
+.choco-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 16px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: #fff; }
 .choco-trust-item { display: flex; align-items: center; gap: 10px; }
 .choco-trust-icon { flex: none; }
 .choco-trust-icon.is-ok { color: var(--ds-teal); }
@@ -376,9 +376,11 @@
     .choco-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 18px 20px; }
 }
 @media (max-width: 699px) {
-    .choco-banner img { height: 320px; object-position: 70% center; }
+    .choco-banner img { height: 270px; object-position: 70% center; }
     .choco-banner::after { background: linear-gradient(180deg, rgba(27, 28, 28, 0.55) 0%, rgba(27, 28, 28, 0.93) 62%); }
     .choco-banner-copy { padding: 18px 16px; justify-content: flex-end; gap: 10px; max-width: none; }
     .choco-banner-text { font-size: 13px; line-height: 20px; }
+    .choco-banner-title { font-size: 24px; }
+    .choco-trust-item { align-items: flex-start; }
     .choco-section-head.is-left { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
