@@ -1184,16 +1184,20 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-title { white-space: normal; }
 }
 
-/* Con el resumen al lado, la lista queda más angosta: las dos tarjetas de regalo se apilan hasta 1100. */
+/* Con el resumen al lado la lista queda más angosta: las dos tarjetas de regalo siguen en fila, más compactas. */
 @media (min-width: 900px) and (max-width: 1099px) {
-    .choco-cart-upsell-grid { grid-template-columns: minmax(0, 1fr); }
+    .choco-cart-upsell { padding: 12px; gap: 10px; }
+    .choco-cart-upsell-grid { gap: 10px; }
+    .choco-cart-upsell-item { gap: 8px; padding: 8px; align-items: center; }
+    .choco-cart-upsell-item img { width: 44px; height: 44px; }
+    .choco-cart-upsell-name { font-size: 12.5px; line-height: 16px; }
+    .choco-cart-upsell-price { font-size: 12px; }
+    .choco-cart-upsell-add { font-size: 10px; padding: 6px 9px; }
+    .choco-cart-upsell-title h2 { font-size: 15px; }
+    .choco-cart-upsell-goal { font-size: 10px; }
 }
 
-/* El pie se queda abajo: si la página es corta, el contenido se estira y el pie toca el borde inferior. */
-html, body { min-height: 100%; }
-#root { min-height: 100vh; display: flex; flex-direction: column; }
-#root > .choco-shell { flex: 1 0 auto; }
+/* El pie sigue al contenido, con un respiro arriba para que no quede pegado a la última tarjeta. */
 @media (min-width: 900px) {
-    /* Un respiro entre el contenido y el pie, para que no quede pegado a la última tarjeta. */
-    .choco-foot { margin-top: 40px; }
+    .choco-foot { margin-top: 64px; }
 }
