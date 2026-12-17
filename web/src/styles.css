@@ -914,3 +914,17 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-tile-body { flex: 1 1 auto; }
 .choco-tile-body .choco-btn { margin-top: auto; }
 .choco-tile-name { flex: 1 1 auto; }
+
+/* Franja de beneficios: en escritorio los cuatro en una sola línea, cada uno con su icono y dos líneas. */
+@media (min-width: 768px) {
+    .choco-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; gap: 14px 18px; padding: 16px 18px; }
+    .choco-trust-item { align-items: flex-start; }
+    .choco-trust-text { display: block; }
+}
+@media (min-width: 1100px) {
+    .choco-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; }
+}
+/* En celular se queda como estaba: dos ítems en una fila. */
+@media (max-width: 767px) {
+    .choco-trust-item.is-solo-escritorio { display: none; }
+}

@@ -27,12 +27,14 @@ export function HeroBanner() {
 
 const trust = [
     { icon: 'verified', tone: 'ok', title: 'Entrega en 24 horas', text: 'Sabaneta, Envigado, Itagüí y Medellín' },
+    { icon: 'local_shipping', tone: 'accent', title: `Envío gratis desde ${money(120000)}`, text: 'Recogida sin costo en el taller', soloEscritorio: true },
     { icon: 'payments', tone: 'gold', title: 'Nequi y contraentrega', text: 'Confirmación inmediata en línea' },
+    { icon: 'edit_note', tone: 'cacao', title: 'Tarjeta escrita a mano', text: 'Incluida en cajas personalizadas', soloEscritorio: true },
 ];
 
 export function TrustBar() {
     return <section className="choco-trust" aria-label="Cómo comprar y recibir">
-        {trust.map((item) => <div className="choco-trust-item" key={item.title}>
+        {trust.map((item) => <div className={`choco-trust-item${item.soloEscritorio ? ' is-solo-escritorio' : ''}`} key={item.title}>
             <span className={`material-symbols-outlined choco-trust-icon is-${item.tone}`} aria-hidden="true">{item.icon}</span>
             <div>
                 <p className="choco-trust-title">{item.title}</p>
