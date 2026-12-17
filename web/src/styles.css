@@ -845,3 +845,20 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-summary { padding: 20px; gap: 16px; position: sticky; top: 16px; }
     .choco-cart-grand-value { font-size: 28px; }
 }
+
+/* Todo lo rojo del carrito, un escalón más grande: precios, total, botón y sus iconos. */
+.choco-cart-line-price { font-size: 17px; }
+.choco-cart-grand-value { font-size: 29px; }
+.choco-cart-row .is-off { font-size: 14px; }
+.choco-cart-pay { font-size: 15px; }
+.choco-cart-pay .material-symbols-outlined { font-size: 20px; }
+.choco-cart-line-off { font-size: 12px; }
+@media (max-width: 899px) {
+    .choco-cart-bar-total strong { font-size: 19px; }
+    .choco-cart-bar-pay { font-size: 15px; }
+    .choco-cart-bar-pay .material-symbols-outlined { font-size: 19px; }
+}
+@media (min-width: 900px) {
+    .choco-cart-line-price { font-size: 20px; }
+    .choco-cart-grand-value { font-size: 32px; }
+}

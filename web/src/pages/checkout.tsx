@@ -159,7 +159,7 @@ export function CartPage() {
                 <div className="choco-cart-actions">
                     <Link to="/checkout" className="choco-cart-pay">
                         <span className="material-symbols-outlined" aria-hidden="true">lock</span>
-                        <span>Finalizar pedido · {money(cartTotal)}</span>
+                        <span className="choco-cart-pay-label">Finalizar pedido · {money(cartTotal)}</span>
                     </Link>
                     <a className="choco-cart-wa" href={WHATSAPP} target="_blank" rel="noreferrer">
                         <span className="material-symbols-outlined" aria-hidden="true">chat</span>
@@ -187,7 +187,7 @@ export function CartPage() {
             </a>
             <Link to="/checkout" className="choco-cart-bar-pay">
                 <span className="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>Finalizar pedido</span>
+                <span className="choco-cart-pay-label">Finalizar pedido</span>
             </Link>
         </div>
     </>;
