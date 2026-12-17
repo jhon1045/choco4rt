@@ -4,15 +4,18 @@ import com.choco4rt.api.domain.Factura;
 import com.choco4rt.api.domain.Pago;
 import com.choco4rt.api.domain.Pedido;
 import com.choco4rt.api.domain.Producto;
+import com.choco4rt.api.domain.Cliente;
 import com.choco4rt.api.dto.ActualizarEstadoRequest;
 import com.choco4rt.api.dto.ProductoRequest;
 import com.choco4rt.api.repo.FacturaRepository;
 import com.choco4rt.api.repo.PagoRepository;
 import com.choco4rt.api.repo.PedidoRepository;
 import com.choco4rt.api.repo.ProductoRepository;
+import com.choco4rt.api.repo.ClienteRepository;
 import com.choco4rt.api.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,14 +30,20 @@ public class AdminController {
     private final FacturaRepository facturas;
     private final PagoRepository pagos;
     private final PedidoService pedidoService;
+    private final ClienteRepository clientes;
+    private final String proveedorPago;
 
     public AdminController(PedidoRepository pedidos, ProductoRepository productos, FacturaRepository facturas,
-                           PagoRepository pagos, PedidoService pedidoService) {
+                           PagoRepository pagos, PedidoService pedidoService,
+                           ClienteRepository clientes,
+                           @Value("${app.payments.provider:demo}") String proveedorPago) {
         this.pedidos = pedidos;
         this.productos = productos;
         this.facturas = facturas;
         this.pagos = pagos;
         this.pedidoService = pedidoService;
+        this.clientes = clientes;
+        this.proveedorPago = proveedorPago;
     }
 
     /** El panel recibe una forma plana: sin ciclos y sin proxies de Hibernate. */
@@ -121,5 +130,43 @@ public class AdminController {
                 "porDespachar", porDespachar,
                 "productos", productos.count()
         );
+    }
+
+    public record AdminClienteDto(String nombre, String telefono, String email, String ciudad,
+                                  java.time.Instant creadoEn, long pedidos, int totalComprado) {}
+
+    @GetMapping("/clientes")
+    @Transactional(readOnly = true)
+    public List<AdminClienteDto> clientes() {
+        Map<java.util.UUID, long[]> acumulado = new java.util.HashMap<>();
+        for (Pedido pedido : pedidos.findAllByOrderByCreadoEnDesc()) {
+            if (pedido.getCliente() == null) continue;
+            long[] fila = acumulado.computeIfAbsent(pedido.getCliente().getId(), clave -> new long[]{0, 0});
+            fila[0] = fila[0] + 1;
+            if (!"cancelado".equals(pedido.getEstado())) fila[1] = fila[1] + pedido.getTotal();
+        }
+        return clientes.findAll().stream().map(cliente -> {
+            long[] fila = acumulado.getOrDefault(cliente.getId(), new long[]{0, 0});
+            return new AdminClienteDto(cliente.getNombre(), cliente.getTelefono(), cliente.getEmail(),
+                    cliente.getCiudad(), cliente.getCreadoEn(), fila[0], (int) fila[1]);
+        }).toList();
+    }
+
+    public record AdminIntegracionDto(String proveedor, boolean llavesReales, long pagos, long aprobados,
+                                      long pendientes, long rechazados, int montoAprobado,
+                                      java.time.Instant ultimoPagoEn) {}
+
+    @GetMapping("/integraciones")
+    public AdminIntegracionDto integraciones() {
+        List<Pago> todos = pagos.findAllByOrderByCreadoEnDesc();
+        long aprobados = todos.stream().filter(pago -> "aprobado".equals(pago.getEstado())).count();
+        long pendientes = todos.stream().filter(pago -> "pendiente".equals(pago.getEstado())).count();
+        long rechazados = todos.stream().filter(pago -> "rechazado".equals(pago.getEstado())).count();
+        int montoAprobado = todos.stream().filter(pago -> "aprobado".equals(pago.getEstado()))
+                .mapToInt(Pago::getMonto).sum();
+        java.time.Instant ultimo = todos.isEmpty() ? null : todos.get(0).getCreadoEn();
+        boolean llavesReales = proveedorPago != null && !"demo".equalsIgnoreCase(proveedorPago);
+        return new AdminIntegracionDto(proveedorPago, llavesReales, todos.size(), aprobados, pendientes,
+                rechazados, montoAprobado, ultimo);
     }
 }
