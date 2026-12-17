@@ -11,9 +11,6 @@ import vComboFlor from './photos/v-combo-flor.jpg';
 import vComboFresas from './photos/v-combo-fresas.jpg';
 import vDocena from './photos/v-docena.jpg';
 import vFresasX3 from './photos/v-fresas-x3.jpg';
-import vAmorAmistad from './photos/v-amor-amistad.jpg';
-import vCumpleanos from './photos/v-cumpleanos.jpg';
-import vAgradecimiento from './photos/v-agradecimiento.jpg';
 import vRosaX3 from './photos/v-rosa-x3.jpg';
 import vSurtida from './photos/v-surtida.jpg';
 import vBombonUnidad from './photos/v-bombon-unidad.jpg';
@@ -243,52 +240,6 @@ export const seedProducts: Product[] = [
             { label: 'Empaque', value: 'Bolsa con lazo' },
         ],
         stock: 9,
-        active: true,
-    },
-    {
-        slug: 'caja-amor-y-amistad',
-        name: 'Caja Amor y Amistad',
-        category: 'Cajas',
-        price: 55000,
-        photo: vAmorAmistad,
-        description: 'Caja surtida con corazones de dos chocolates y tarjeta para el 14 de febrero o cualquier aniversario.',
-        details: [
-            { label: 'Contenido', value: '14 corazones surtidos' },
-            { label: 'Chocolate', value: 'Leche y blanco' },
-            { label: 'Tarjeta', value: 'Incluida' },
-        ],
-        stock: 8,
-        active: true,
-        badge: 'Para regalar',
-    },
-    {
-        slug: 'caja-cumpleanos',
-        name: 'Caja Cumpleaños',
-        category: 'Cajas',
-        price: 48000,
-        photo: vCumpleanos,
-        description: 'Caja con corazones y espacio para la vela, pensada para llegar con algo dulce a un cumpleaños.',
-        details: [
-            { label: 'Contenido', value: '12 corazones' },
-            { label: 'Extra', value: 'Vela y tarjeta' },
-            { label: 'Empaque', value: 'Caja rígida' },
-        ],
-        stock: 8,
-        active: true,
-    },
-    {
-        slug: 'caja-agradecimiento',
-        name: 'Caja Agradecimiento',
-        category: 'Cajas',
-        price: 38000,
-        photo: vAgradecimiento,
-        description: 'Para dar las gracias a un cliente, a una profe o a alguien que te ayudó: caja pequeña con tarjeta.',
-        details: [
-            { label: 'Contenido', value: '8 corazones rellenos' },
-            { label: 'Tarjeta', value: 'Escrita a mano' },
-            { label: 'Empaque', value: 'Caja rígida con lazo' },
-        ],
-        stock: 8,
         active: true,
     },
     {
