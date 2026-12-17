@@ -1233,6 +1233,13 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
     .choco-cart-page > .choco-cart-summary { order: 2; }
 }
 
+/* En el celular el pago va solo en la barra fija de abajo: el resumen termina en el total a pagar.
+   En la web no cambia nada: ahí el botón vive dentro del resumen. */
+@media (max-width: 899px) {
+    .choco-cart-summary .choco-cart-actions,
+    .choco-cart-summary .choco-cart-paymethods { display: none; }
+}
+
 /* El pie cierra la página: si el contenido es corto, se estira el contenido y el pie queda al final de la pantalla. */
 html, body { min-height: 100%; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
