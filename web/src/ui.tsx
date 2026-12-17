@@ -1,0 +1,131 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useStore } from './store';
+import { money } from './data';
+import logo from './photos/logo.jpg';
+
+export function SiteHeader() {
+    const { cartCount } = useStore();
+    return <header className="choco-top">
+        <p className="choco-announce">Envío gratis desde {money(120000)} · Pedidos hoy para entrega mañana</p>
+        <div className="choco-top-in">
+            <Link to="/" className="choco-brand">
+                <img src={logo} alt="Logo de choco4RT" className="choco-brand-mark" />
+                <span className="choco-brand-text">choco4RT<em>arte y chocolate</em></span>
+            </Link>
+            <nav className="choco-nav" aria-label="Tienda">
+                <Link to="/tienda">Tienda</Link>
+                <Link to="/#cajas">Cajas personalizadas</Link>
+                <Link to="/#nosotros">Nosotros</Link>
+                <Link to="/#contacto">Contacto</Link>
+            </nav>
+            <Link to="/carrito" className="choco-cart" aria-label={`Carrito, ${cartCount} productos`}>
+                Carrito
+                <span className="choco-cart-count">{cartCount}</span>
+            </Link>
+        </div>
+    </header>;
+}
+
+export function SiteFooter() {
+    return <footer className="choco-foot" id="contacto">
+        <div className="choco-foot-grid">
+            <div>
+                <p className="choco-foot-title">choco4RT</p>
+                <p className="choco-foot-line">Transformamos tus sentimientos en chocolate.</p>
+                <p className="choco-foot-line">Sabaneta, Antioquia</p>
+            </div>
+            <div>
+                <p className="choco-foot-label">Pedidos</p>
+                <p className="choco-foot-line">WhatsApp 313 764 6630</p>
+                <p className="choco-foot-line">Nequi 304 427 6939</p>
+                <p className="choco-foot-line">Lunes a sábado, 9 am a 7 pm</p>
+            </div>
+            <div>
+                <p className="choco-foot-label">Envíos</p>
+                <p className="choco-foot-line">Sabaneta, Envigado, Itagüí, La Estrella y Medellín</p>
+                <p className="choco-foot-line">Gratis desde $120.000</p>
+            </div>
+            <div>
+                <p className="choco-foot-label">Síguenos</p>
+                <p className="choco-foot-line"><a href="https://www.instagram.com/choco4rt" target="_blank" rel="noreferrer">Instagram @choco4rt</a></p>
+                <p className="choco-foot-line"><Link to="/admin">Panel de administración</Link></p>
+            </div>
+        </div>
+        <p className="choco-foot-legal">Sitio de demostración. Los pagos están en modo de prueba: no se cobra dinero real. Precios de ejemplo sujetos a confirmación por WhatsApp.</p>
+    </footer>;
+}
+
+export function Qty({ value, onChange, max = 99 }: { value: number; onChange: (next: number) => void; max?: number }) {
+    return <div className="choco-qty">
+        <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label="Quitar uno">−</button>
+        <span aria-live="polite">{value}</span>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} aria-label="Agregar uno">+</button>
+    </div>;
+}
+
+export function Field({
+    label,
+    value,
+    onChange,
+    placeholder,
+    type = 'text',
+    hint,
+    error,
+    inputMode,
+    maxLength,
+    autoComplete,
+}: {
+    label: string;
+    value: string;
+    onChange: (next: string) => void;
+    placeholder?: string;
+    type?: string;
+    hint?: string;
+    error?: string | null;
+    inputMode?: 'text' | 'numeric' | 'tel' | 'email';
+    maxLength?: number;
+    autoComplete?: string;
+}) {
+    return <label className={`choco-field${error ? ' has-error' : ''}`}>
+        <span className="choco-field-label">{label}</span>
+        <input
+            type={type}
+            value={value}
+            placeholder={placeholder}
+            inputMode={inputMode}
+            maxLength={maxLength}
+            autoComplete={autoComplete}
+            onChange={(event) => onChange(event.target.value)}
+        />
+        {error ? <span className="choco-field-error">{error}</span> : hint ? <span className="choco-field-hint">{hint}</span> : null}
+    </label>;
+}
+
+export function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (next: string) => void; options: string[] }) {
+    return <label className="choco-field">
+        <span className="choco-field-label">{label}</span>
+        <select value={value} onChange={(event) => onChange(event.target.value)}>
+            {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+    </label>;
+}
+
+const statusTone: Record<string, string> = {
+    Pendiente: 'warn',
+    Pagado: 'ok',
+    Alistando: 'ok',
+    Enviado: 'ok',
+    Entregado: 'muted',
+    Cancelado: 'bad',
+    Aprobado: 'ok',
+    Rechazado: 'bad',
+};
+
+export function StatusPill({ status }: { status: string }) {
+    return <span className={`choco-pill is-${statusTone[status] ?? 'muted'}`}>{status}</span>;
+}
+
+export function Crumb({ children }: { children: React.ReactNode }) {
+    return <p className="choco-crumb">{children}</p>;
+}

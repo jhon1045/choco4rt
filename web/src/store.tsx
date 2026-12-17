@@ -1,0 +1,206 @@
+import React, { createContext, useContext, useMemo, useState } from 'react';
+import {
+    seedCustomers,
+    seedOrders,
+    seedPayments,
+    seedProducts,
+    shippingFor,
+    type Customer,
+    type Order,
+    type OrderStatus,
+    type Payment,
+    type PaymentMethod,
+    type Product,
+} from './data';
+
+export type CartLine = { slug: string; qty: number };
+
+export type PlaceOrderInput = {
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    city: string;
+    notes: string;
+    method: PaymentMethod;
+    paymentRef: string;
+    paymentStatus: Payment['status'];
+    last4: string;
+};
+
+type StoreValue = {
+    products: Product[];
+    orders: Order[];
+    customers: Customer[];
+    payments: Payment[];
+    cart: CartLine[];
+    cartCount: number;
+    cartSubtotal: number;
+    city: string;
+    setCity: (city: string) => void;
+    shipping: number;
+    cartTotal: number;
+    addToCart: (slug: string, qty?: number) => void;
+    setQty: (slug: string, qty: number) => void;
+    removeFromCart: (slug: string) => void;
+    clearCart: () => void;
+    selectedSlug: string;
+    selectProduct: (slug: string) => void;
+    lastOrderId: string;
+    placeOrder: (input: PlaceOrderInput) => string;
+    updateOrderStatus: (id: string, status: OrderStatus) => void;
+    updateProduct: (slug: string, patch: Partial<Product>) => void;
+};
+
+const StoreContext = createContext<StoreValue | null>(null);
+
+const todayIso = () => {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+};
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+    const [products, setProducts] = useState<Product[]>(seedProducts);
+    const [orders, setOrders] = useState<Order[]>(seedOrders);
+    const [customers, setCustomers] = useState<Customer[]>(seedCustomers);
+    const [payments, setPayments] = useState<Payment[]>(seedPayments);
+    const [cart, setCart] = useState<CartLine[]>([]);
+    const [selectedSlug, setSelectedSlug] = useState<string>(seedProducts[0].slug);
+    const [city, setCity] = useState('Sabaneta');
+    const [lastOrderId, setLastOrderId] = useState('');
+
+    const addToCart = (slug: string, qty = 1) => {
+        setCart((current) => {
+            const found = current.find((line) => line.slug === slug);
+            if (found) return current.map((line) => (line.slug === slug ? { ...line, qty: line.qty + qty } : line));
+            return [...current, { slug, qty }];
+        });
+    };
+
+    const setQty = (slug: string, qty: number) => {
+        setCart((current) =>
+            qty <= 0 ? current.filter((line) => line.slug !== slug) : current.map((line) => (line.slug === slug ? { ...line, qty } : line)),
+        );
+    };
+
+    const removeFromCart = (slug: string) => setCart((current) => current.filter((line) => line.slug !== slug));
+    const clearCart = () => setCart([]);
+
+    const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
+    const cartSubtotal = cart.reduce((sum, line) => {
+        const product = products.find((row) => row.slug === line.slug);
+        return sum + (product ? product.price * line.qty : 0);
+    }, 0);
+    const shipping = cart.length ? shippingFor(city, cartSubtotal) : 0;
+
+    const placeOrder = (input: PlaceOrderInput) => {
+        const number = 1001 + orders.length;
+        const id = `CH-${number}`;
+        const invoiceNumber = `FE-${String(41 + orders.length).padStart(4, '0')}`;
+        const items = cart.map((line) => {
+            const product = products.find((row) => row.slug === line.slug)!;
+            return { slug: line.slug, name: product.name, qty: line.qty, price: product.price };
+        });
+        const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const ship = shippingFor(input.city, subtotal);
+        const total = subtotal + ship;
+        const existing = customers.find((row) => row.phone.replace(/\D/g, '') === input.phone.replace(/\D/g, ''));
+        const customerId = existing ? existing.id : `C-${String(customers.length + 1).padStart(2, '0')}`;
+
+        if (!existing) {
+            setCustomers((current) => [
+                ...current,
+                { id: customerId, name: input.name, phone: input.phone, email: input.email, city: input.city, since: todayIso() },
+            ]);
+        }
+
+        const order: Order = {
+            id,
+            date: todayIso(),
+            customerId,
+            customerName: input.name,
+            phone: input.phone,
+            email: input.email,
+            address: input.address,
+            city: input.city,
+            notes: input.notes,
+            items,
+            subtotal,
+            shipping: ship,
+            total,
+            status: input.method === 'Contraentrega' ? 'Pendiente' : 'Pagado',
+            method: input.method,
+            invoice: invoiceNumber,
+            paymentRef: input.paymentRef,
+        };
+
+        setOrders((current) => [order, ...current]);
+        setPayments((current) => [
+            {
+                id: `P-${id}`,
+                ref: input.paymentRef,
+                date: order.date,
+                orderId: id,
+                method: input.method,
+                amount: total,
+                status: input.paymentStatus,
+                last4: input.last4,
+            },
+            ...current,
+        ]);
+        setProducts((current) =>
+            current.map((product) => {
+                const line = items.find((item) => item.slug === product.slug);
+                return line ? { ...product, stock: Math.max(0, product.stock - line.qty) } : product;
+            }),
+        );
+        setLastOrderId(id);
+        setCart([]);
+        return id;
+    };
+
+    const updateOrderStatus = (id: string, status: OrderStatus) =>
+        setOrders((current) => current.map((order) => (order.id === id ? { ...order, status } : order)));
+
+    const updateProduct = (slug: string, patch: Partial<Product>) =>
+        setProducts((current) => current.map((product) => (product.slug === slug ? { ...product, ...patch } : product)));
+
+    const selectProduct = (slug: string) => setSelectedSlug(slug);
+
+    const value = useMemo<StoreValue>(
+        () => ({
+            products,
+            orders,
+            customers,
+            payments,
+            cart,
+            cartCount,
+            cartSubtotal,
+            city,
+            setCity,
+            shipping,
+            cartTotal: cartSubtotal + shipping,
+            addToCart,
+            setQty,
+            removeFromCart,
+            clearCart,
+            selectedSlug,
+            selectProduct,
+            lastOrderId,
+            placeOrder,
+            updateOrderStatus,
+            updateProduct,
+        }),
+        [products, orders, customers, payments, cart, cartCount, cartSubtotal, city, shipping, selectedSlug, lastOrderId],
+    );
+
+    return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+    const value = useContext(StoreContext);
+    if (!value) throw new Error('useStore must be used inside StoreProvider');
+    return value;
+}

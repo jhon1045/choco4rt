@@ -1,0 +1,65 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: choco4rt-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/choco4rt?sslmode=require}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL:8}
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Bogota
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl-minutes: ${JWT_TTL_MINUTES:120}
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:https://files.instinct.com}
+  public-site: ${PUBLIC_SITE:https://files.instinct.com}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password-hash: ${ADMIN_PASSWORD_HASH:}
+    password: ${ADMIN_PASSWORD:}
+  payments:
+    provider: ${PAYMENT_PROVIDER:demo}
+    wompi:
+      public-key: ${WOMPI_PUBLIC_KEY:}
+      integrity-secret: ${WOMPI_INTEGRITY_SECRET:}
+      events-secret: ${WOMPI_EVENTS_SECRET:}
+      checkout-url: https://checkout.wompi.co/p/
+    nequi:
+      client-id: ${NEQUI_CLIENT_ID:}
+      client-secret: ${NEQUI_CLIENT_SECRET:}
+      api-key: ${NEQUI_API_KEY:}
+      api-base: ${NEQUI_API_BASE:https://api.nequi.com.co}
+      merchant-code: ${NEQUI_MERCHANT_CODE:}
+      webhook-token: ${NEQUI_WEBHOOK_TOKEN:}
