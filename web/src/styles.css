@@ -1072,3 +1072,25 @@ button.choco-deal { background: #fff; cursor: pointer; font-family: inherit; tex
 .choco-catrow-ico.is-oro { background: #FBF0D2; color: #8A6100; }
 .choco-catrow-ico.is-teal { background: #DCF1E9; color: #0F6B54; }
 .choco-catrow-pill.is-all .choco-catrow-ico { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* ---------- Celular: la cinta roja en columna, un dato por línea, con su icono alineado ---------- */
+@media (max-width: 699px) {
+    .choco-announce {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 7px;
+        padding: 11px 16px;
+        font-size: 12px;
+        text-align: left;
+    }
+    .choco-announce > span { width: 100%; }
+    /* En columna cabe el dato de la recogida, que antes se ocultaba por falta de espacio. */
+    .choco-announce > span:nth-child(2) { display: inline-flex; }
+}
+
+/* Tablet: con la letra nueva los tres datos no caben en una línea, así que se muestra el de recogida desde 1100. */
+@media (min-width: 700px) and (max-width: 1099px) {
+    .choco-announce > span:nth-child(2) { display: none; }
+}
