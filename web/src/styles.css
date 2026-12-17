@@ -289,7 +289,13 @@
 }
 
 @media (max-width: 699px) {
-    .choco-nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 14px; font-size: 12px; }
+    /* Menú en una sola línea: se desliza en horizontal en vez de partirse en dos filas. */
+    .choco-nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 16px; font-size: 12.5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .choco-nav::-webkit-scrollbar { display: none; }
+    .choco-nav a { white-space: nowrap; }
+    /* La foto de portada deja de comerse la pantalla. */
+    .choco-hero-photo img { aspect-ratio: 16 / 10; max-height: 48vh; object-fit: cover; }
+    .choco-hero { gap: 20px; }
 }
 @media (min-width: 700px) {
     .choco-cart { margin-left: 0; }
