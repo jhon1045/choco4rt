@@ -244,7 +244,7 @@ export function OrderView({ id, saved, savedError }: { id: string; saved?: Saved
     return <>
         <section className="choco-confirm">
             <span className="choco-confirm-mark">✓</span>
-            <h1 className="choco-display is-page">Pedido {order.id} confirmado</h1>
+            <h1 className="choco-display is-page">Pedido {saved?.numero ?? order.id} confirmado</h1>
             <p className="choco-lede">Gracias, {order.customerName.split(' ')[0]}. Te escribimos por WhatsApp al {order.phone} para coordinar la entrega.</p>
             <div className="choco-confirm-grid">
                 <div>
@@ -254,8 +254,8 @@ export function OrderView({ id, saved, savedError }: { id: string; saved?: Saved
                 <div>
                     <p className="choco-foot-label">Estado</p>
                     <p><StatusPill status={order.status} /></p>
-                    <p className="choco-note">Factura {order.invoice} · Pago {payment ? payment.ref : order.paymentRef}</p>
-                    {saved ? <p className="choco-note">Guardado en la base: pedido {saved.numero} · factura {saved.factura}</p> : null}
+                    <p className="choco-note">Factura {saved?.factura ?? order.invoice} · Pago {payment ? payment.ref : order.paymentRef}</p>
+                    {saved ? <p className="choco-note">Guardado en la base de datos</p> : null}
                     {savedError ? <p className="choco-error">{savedError}</p> : null}
                 </div>
                 <div>

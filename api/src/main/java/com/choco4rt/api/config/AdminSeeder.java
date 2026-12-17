@@ -47,7 +47,17 @@ public class AdminSeeder implements CommandLineRunner {
         }
 
         usuarios.findByEmail(email).ifPresentOrElse(
-                existente -> log.info("Usuario del panel ya existe: {}", email),
+                existente -> {
+                    // La clave del panel vive en la variable de entorno: si cambia, manda ella.
+                    if (passwordPlano != null && !passwordPlano.isBlank()) {
+                        existente.setPasswordHash(encoder.encode(passwordPlano));
+                        existente.setActivo(true);
+                        usuarios.save(existente);
+                        log.info("Clave del panel sincronizada desde ADMIN_PASSWORD: {}", email);
+                    } else {
+                        log.info("Usuario del panel ya existe: {}", email);
+                    }
+                },
                 () -> {
                     usuarios.save(Usuario.builder()
                             .email(email)
