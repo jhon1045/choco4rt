@@ -389,3 +389,7 @@
     .choco-stock button { width: 34px; height: 34px; }
     .choco-toggle { height: 34px; }
 }
+
+/* Panel: las etiquetas de estado no deben estirarse al ancho de la columna y los títulos van alineados a la izquierda. */
+.choco-row span.choco-pill { display: inline-flex; width: fit-content; justify-self: start; align-self: center; }
+.choco-admin .choco-h2, .choco-admin .choco-section > .choco-h2 { text-align: left; }
