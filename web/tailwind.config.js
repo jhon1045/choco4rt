@@ -4,18 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#4d3533',
-        'ink-2': 'rgba(77,53,51,0.7)',
-        'ink-3': 'rgba(77,53,51,0.5)',
-        page: '#fdfcfb',
-        sand: '#f6f2ef',
-        teal: '#73a89a',
-        hairline: 'rgba(77,53,51,0.1)',
-        danger: '#ed313e',
+        ink: '#241413',
+        'ink-2': 'rgba(36,20,19,0.66)',
+        'ink-3': 'rgba(36,20,19,0.45)',
+        page: '#ffffff',
+        sand: '#f7f2ee',
+        teal: '#0f9d76',
+        accent: '#e23744',
+        'accent-dark': '#bd2634',
+        'accent-soft': '#fdecec',
+        hairline: 'rgba(36,20,19,0.09)',
+        danger: '#e23744',
       },
       fontFamily: {
-        display: ['Aime', 'Georgia', 'serif'],
-        sans: ['"GT America"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Outfit', 'system-ui', 'Segoe UI', 'sans-serif'],
+        sans: ['Outfit', 'system-ui', 'Segoe UI', 'sans-serif'],
+      },
+      boxShadow: {
+        card: '0 10px 24px -18px rgba(36,20,19,0.45)',
+        pop: '0 12px 26px -14px rgba(226,55,68,0.55)',
       },
       borderRadius: {
         xl2: '22px',
